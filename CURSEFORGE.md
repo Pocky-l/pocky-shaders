@@ -133,6 +133,8 @@ Made by **Pocky** · [source code](https://github.com/Pocky-l/pocky-shaders) · 
 
 [![Hands-On Furniture](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/handson_furniture.png)](https://www.curseforge.com/minecraft/mc-mods/hands-on-furniture) **[Hands-On Furniture](https://www.curseforge.com/minecraft/mc-mods/hands-on-furniture)** - open MrCrayfish's fridges, cabinets and drawers by hand and put food anywhere on their shelves
 
+[![Hands-On Let's Do](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/handson_letsdo.png)](https://www.curseforge.com/minecraft/mc-mods/hands-on-lets-do) **[Hands-On Let's Do](https://www.curseforge.com/minecraft/mc-mods/hands-on-lets-do)** - work at the Let's Do stations with your own hands, right where they stand
+
 [![Hands-On Vanilla](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/handson_vanilla.png)](https://www.curseforge.com/minecraft/mc-mods/hands-on-vanilla) **[Hands-On Vanilla](https://www.curseforge.com/minecraft/mc-mods/hands-on-vanilla)** - craft and smelt with your own hands, right on the crafting table and the furnace, client-side
 
 <!-- more-mods:end -->
