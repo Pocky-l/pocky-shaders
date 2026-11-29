@@ -189,7 +189,7 @@ void main() {
         lit += emission(s.albedo, 3.0, material == MAT_EMISSIVE, standOut) * emissive;
     }
 
-    outColor = vec4(lit, color.a);
+    outColor = vec4(finiteColor(lit), color.a);
 #if !defined PROG_TEXTURED
     vec3 viewNormal = mat3(gbufferModelView) * faceNormal;
     float encoded = (float(material) * 256.0 + floor(light.y * 255.0 + 0.5)) / 65535.0;

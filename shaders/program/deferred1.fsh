@@ -171,5 +171,5 @@ void main() {
     }
 #endif
 #endif
-    outColor = vec4(color, 1.0);
+    outColor = vec4(finiteColor(color), 1.0);
 }

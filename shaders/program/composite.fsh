@@ -24,6 +24,8 @@ uniform sampler2D colortex4;
 uniform sampler2D colortex8;
 // Volumetric light from the previous pass (volumetrics.fsh), marched with a 4x4 pattern of offsets.
 uniform sampler2D colortex9;
+// Depth of the nearest vanilla translucent surface (gbuffers_water), 1 where there is none.
+uniform sampler2D colortex10;
 uniform sampler2D depthtex0;
 uniform sampler2D depthtex1;
 #ifdef DISTANT_HORIZONS
@@ -569,12 +571,20 @@ vec3 lightShafts(vec2 uv, float noise) {
 
 void main() {
     vec2 sceneUv = texcoord;
+    float sceneDepth = texture(depthtex0, texcoord).r;
+    // Iris draws the hands and the held item squeezed into depths 0.5 +- 0.5 x MC_HAND_DEPTH (0.125); the world reaches
+    // that range only closer than a tenth of a block.
+    bool hand = sceneDepth < 0.56;
 #ifdef UNDERWATER_WOBBLE
-    if (isEyeInWater == 1) {
-        // Under water the world sways slowly, as if seen through the moving water.
+    if (isEyeInWater == 1 && !hand) {
+        // Under water the world sways slowly, as if seen through the moving water. The hand and the held item stay
+        // still: swaying with it, the kelp behind them showed along their edges.
         float t = frameTimeCounter;
         sceneUv += vec2(sin(texcoord.y * 23.0 + t * 1.7), cos(texcoord.x * 19.0 + t * 1.3)) * 0.0016;
         sceneUv = clamp(sceneUv, vec2(0.001), vec2(0.999));
+        if (texture(depthtex0, sceneUv).r < 0.56) {
+            sceneUv = texcoord;
+        }
     }
 #endif
     vec3 color = texture(colortex0, sceneUv).rgb;
@@ -590,8 +600,20 @@ void main() {
 
     vec4 waterData = texture(colortex4, texcoord);
     float normalSpread = length(fwidth(decodeWaterNormal(waterData.xy)));
+    vec4 translucent = texture(colortex3, texcoord);
+    vec4 particles = texture(colortex8, texcoord);
+    // Anything drawn after the translucent terrain that passed the depth test is in front of the water and glass
+    // behind it: the translucent hand (glass, ice, slime in hand), models some mods draw late (Punchy's first person
+    // arms and body). The water and glass stay behind it. Particles and rain are see-through and
+    // have their own layer: the water under them is still drawn.
+    bool drawnLater = hand || (sceneDepth < texture(colortex10, texcoord).r - 2e-6 && particles.a <= 0.0);
+    if (drawnLater) {
+        waterData = vec4(0.5, 0.5, 0.0, 0.0);
+        translucent = vec4(0.0);
+    }
 #ifdef GLOSSY_REFLECTIONS
-    if (!isOpaqueSkyAt(texcoord) && waterData.w < 0.5 && isEyeInWater == 0) {
+    // Not on things drawn late: they may leave the gloss of the block behind them in colortex1.
+    if (!isOpaqueSkyAt(texcoord) && waterData.w < 0.5 && isEyeInWater == 0 && !drawnLater) {
         color = glossyReflection(color, texcoord);
     }
 #endif
@@ -599,7 +621,6 @@ void main() {
         color = shadeWater(color, surfaceView, waterData, texcoord, normalSpread);
     }
 
-    vec4 translucent = texture(colortex3, texcoord);
     color = color * (1.0 - translucent.a) + translucent.rgb;
     // Seen from under water, the clouds are part of the world above the surface: they go through it like the sky.
     color = mix(withClouds, color, isEyeInWater == 1 ? 1.0 : cloudTransmittance);
@@ -658,7 +679,6 @@ void main() {
         color += volumetricLight(texcoord);
     }
 #endif
-    vec4 particles = texture(colortex8, texcoord);
     color = color * (1.0 - particles.a) + particles.rgb;
     color += lightShafts(texcoord, noise);
 
@@ -674,6 +694,7 @@ void main() {
     color = vec3(luminance(color) * 0.3) + vec3(fromVanilla, isWater, fromDh) * 0.5;
 #endif
 
+    color = finiteColor(color);
     outColor = vec4(color, 1.0);
     outBloom = vec4(color, 1.0);
 }

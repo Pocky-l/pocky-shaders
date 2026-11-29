@@ -4,6 +4,14 @@ All notable changes to this shader pack are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-11-29
+### Fixed
+- Black squares that flashed up here and there on the screen, mostly while moving.
+- Water and glass no longer cover things in front of them that the game draws after them: kelp and the riverbed no
+  longer show through glass, ice and other see-through blocks held in hand, or through the arms and body that first
+  person animation mods such as Punchy draw.
+- Under water the hand and the held item stay still instead of swaying with the view.
+
 ## [2.1.0] - 2026-10-30
 ### Added
 - Block materials: blocks take the light by the relief of their own texture, texel by texel, so stone, dirt, wood and

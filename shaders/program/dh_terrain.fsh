@@ -104,7 +104,7 @@ void main() {
     } else if (dhMaterial == DH_BLOCK_ILLUMINATED) {
         lit += emission(albedo, 3.0, true, 1.0) * 0.8;
     }
-    outColor = vec4(lit, 1.0);
+    outColor = vec4(finiteColor(lit), 1.0);
     float encoded = (float(s.material) * 256.0 + floor(lm.y * 255.0 + 0.5)) / 65535.0;
     outData = vec4(encodeNormal(mat3(gbufferModelView) * n), encoded, 0.0);
 #endif

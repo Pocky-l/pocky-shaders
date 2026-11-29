@@ -24,11 +24,16 @@ in vec3 worldNormal;
 flat in int blockId;
 flat in int puddleTag;
 
-/* RENDERTARGETS: 3,4 */
+/* RENDERTARGETS: 3,4,10 */
 layout(location = 0) out vec4 outTranslucent;
 layout(location = 1) out vec4 outWater;
+// Depth of the nearest translucent surface (not blended): composite lays water and glass only over what was drawn
+// before them. The translucent hand and some mods' models (Punchy's first person arms and body) come after the
+// translucent terrain; covered with the water behind them, they showed the riverbed and its kelp through themselves.
+layout(location = 2) out vec4 outTranslucentDepth;
 
 void main() {
+    outTranslucentDepth = vec4(gl_FragCoord.z);
     vec3 n = normalize(worldNormal);
     if (!gl_FrontFacing) {
         n = -n;
@@ -107,6 +112,6 @@ void main() {
     lit += sampleSkyLut(reflect(-v, n), sunDirection()) * f * smoothstep(0.3, 0.9, lightmap.y) * 0.5;
     color.a = mix(color.a, 1.0, f * 0.5);
 #endif
-    outTranslucent = vec4(lit, color.a);
+    outTranslucent = vec4(finiteColor(lit), color.a);
     outWater = vec4(0.0);
 }

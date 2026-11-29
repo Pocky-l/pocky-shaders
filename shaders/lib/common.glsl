@@ -131,6 +131,14 @@ const float DETAIL_DISTANCE = 64.0;
 float saturate(float x) { return clamp(x, 0.0, 1.0); }
 vec2 saturate(vec2 x) { return clamp(x, 0.0, 1.0); }
 vec3 saturate(vec3 x) { return clamp(x, 0.0, 1.0); }
+
+// A NaN or infinite colour (one bad pixel of any program or mod; RGBA16F overflows to infinity above 65504) must never
+// reach the bloom: the mip chain spreads it over every mip texel around it and it showed as black squares up to
+// 128 pixels across, here and there while moving. Bad channels become 0, the rest stays within half float range.
+vec3 finiteColor(vec3 c) {
+    bvec3 bad = bvec3(isnan(c.x) || isinf(c.x), isnan(c.y) || isinf(c.y), isnan(c.z) || isinf(c.z));
+    return clamp(mix(c, vec3(0.0), bad), 0.0, 60000.0);
+}
 vec4 saturate(vec4 x) { return clamp(x, 0.0, 1.0); }
 float sqr(float x) { return x * x; }
 
