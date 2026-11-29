@@ -71,6 +71,8 @@ const float shadowIntervalSize = 16.0;
 #define UNDERWATER_WOBBLE
 #define LIGHT_SHAFT_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0]
 #define FOG_DENSITY 1.0 // [0.0 0.25 0.5 0.75 1.0 1.5 2.0]
+// How vivid sunrises and sunsets are: 0 = natural, 1 = rich tropical colours (strongest over warm land and the sea).
+#define SUNSET_VIVIDNESS 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5]
 // Haze is off by default (the owner's choice); these bring back the morning mist and dawn haze, the distant veil and
 // the banks of mist over low land.
 //#define VALLEY_MIST

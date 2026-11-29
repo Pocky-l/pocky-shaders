@@ -48,6 +48,14 @@ vec3 blockLightColor() {
     return mix(vec3(1.0, 0.86, 0.72), vec3(1.0, 0.55, 0.22), 0.7 * BLOCK_LIGHT_WARMTH);
 }
 
+// Firelight by how strong it is here (light level 0..1): only right by the flame (the last two levels) a golden
+// white, the rest of a room and the reach of a torch a soft, deeper amber, as a fire-lit room looks. One flat colour
+// lit a room like a floodlight, the same everywhere; whitening more of the range turned a lit room cold.
+vec3 blockLightColor(float level) {
+    vec3 shift = mix(vec3(1.0, 0.93, 0.85), vec3(1.0, 1.12, 1.25), smoothstep(0.75, 1.0, level));
+    return blockLightColor() * mix(vec3(1.0), shift, BLOCK_LIGHT_WARMTH);
+}
+
 // Firelight is never quite steady: a slow, gentle waver that drifts across the walls (a few blocks across, so
 // neighbouring torches do not pulse in step).
 float blockLightFlicker(vec3 worldPos) {
@@ -58,8 +66,13 @@ float blockLightFlicker(vec3 worldPos) {
 // Torches and lamps light the blocks next to them about as brightly as vanilla does (2.2 here, with the dark-adapted
 // exposure in caves, made every torch a floodlight). A cube fell off too fast: in a cave a torch lit only the blocks
 // right around it, a bright dot in the dark; with 2.4 its light reaches across a room like vanilla's.
+// Light pools around a lantern, the fire in a hearth, a torch on a wall, and fades softly from there into the room:
+// the last two levels next to a light rise faster, the middle of the range (10..13, most of a lit room) lies about a
+// quarter lower. Flatter, a room lit from several sides was evenly bright like under a floodlight, about twice
+// vanilla's brightness. Levels 8 and below, the reach of the light, are unchanged, so caves stay as bright.
 float blockLightCurve(float level) {
-    return pow(level, 2.4) * 0.8 + level * 0.04;
+    float room = 1.0 - 0.35 * smoothstep(0.5, 0.8, level) * (1.0 - smoothstep(0.85, 1.0, level));
+    return pow(level, 2.4) * 0.8 * room + level * 0.04 + pow(level, 10.0) * 0.6;
 }
 
 float fresnelSchlick(float cosTheta, float f0) {
@@ -138,15 +151,14 @@ float snowSparkle(Surface s, vec3 viewDir) {
 #endif
 }
 
-// Light reaching the surface from the light held in hand.
-float handLight(vec3 playerPos) {
+// Light level (0..1) reaching the surface from the light held in hand.
+float handLightLevel(vec3 playerPos) {
 #ifdef HANDHELD_LIGHT
     float level = float(max(heldBlockLightValue, heldBlockLightValue2));
     if (level <= 0.0) {
         return 0.0;
     }
-    float d = length(playerPos);
-    return blockLightCurve(saturate((level - d) / 15.0));
+    return saturate((level - length(playerPos)) / 15.0);
 #else
     return 0.0;
 #endif
@@ -188,14 +200,19 @@ vec3 shade(Surface s, Lights lights, float noise) {
     ambient += vec3(0.98, 1.0, 1.02) * 0.052 * brightnessLift();
 #else
     // Deep in caves a faint cool fill keeps the shapes of the rock readable in the dark (vanilla's dark is never
-    // pitch black either); the warm firelight stands out against it.
-    ambient += vec3(0.55, 0.7, 1.0) * 0.02 * brightnessLift() * (1.0 - smoothstep(0.0, 0.5, sky));
+    // pitch black either); the warm firelight stands out against it. A cold blue-grey, the light of damp rock; in the
+    // deep dark only half of it, with the cyan of the sculk, and greener among the moss and leaves of lush caves.
+    vec3 caveFill = vec3(0.48, 0.66, 1.0) * 0.0213;
+    caveFill = mix(caveFill, vec3(0.38, 0.64, 0.8) * 0.012, deepDark);
+    caveFill = mix(caveFill, vec3(0.6, 0.8, 0.82) * 0.019, lushCaves);
+    ambient += caveFill * brightnessLift() * caveShare(sky);
 #endif
 
     // The Brightness option also lifts weak block light the way vanilla's gamma does, so torches reach farther into
     // the dark at higher settings (1 - (1 - x)^3 at most halfway).
     float blockLevel = mix(s.lightmap.x, 1.0 - pow(1.0 - s.lightmap.x, 3.0), 0.5 * screenBrightness);
-    vec3 block = blockLightColor() * (blockLightCurve(blockLevel) + handLight(s.playerPos))
+    float handLevel = handLightLevel(s.playerPos);
+    vec3 block = blockLightColor(max(blockLevel, handLevel)) * (blockLightCurve(blockLevel) + blockLightCurve(handLevel))
             * blockLightFlicker(s.playerPos + cameraPosition);
     // Torches and lamps look the same by day, at night and in a cave: the eye's adaptation to the dark (up to 3x at
     // night) is taken back out of their light - amplified, every lantern lit its surroundings like a floodlight.
@@ -231,8 +248,10 @@ vec3 shade(Surface s, Lights lights, float noise) {
         visibility = shadowVisibility(s.shadowPos, s.faceNormal, noise, foliage, pixelLock);
 #endif
 #endif
-        // Shade is never black: a little of the sun reaches it, like the soft, light shade of the vanilla look.
-        visibility = mix(vec3(SHADOW_LIGHT), vec3(1.0), visibility);
+        // Shade is never black: a little of the sun reaches it, like the soft, light shade of the vanilla look. The
+        // dark forest's shade is deeper, the cherry grove's softer.
+        float shadeLight = SHADOW_LIGHT * (1.0 - 0.6 * biomeDarkForest) + 0.06 * biomeCherry;
+        visibility = mix(vec3(shadeLight), vec3(1.0), visibility);
 #if defined CLOUD_LOOKUP && CLOUDS > 0
         visibility *= cloudShadow(s.playerPos, l);
 #endif
@@ -274,11 +293,25 @@ vec3 shade(Surface s, Lights lights, float noise) {
     // Shade keeps its soft, light look: there the reference is the shade itself.
     vec3 total = (ambient + block) * s.ao + direct;
     vec3 reference = (ambient + block) * s.ao + lights.direct / PI * sunLit;
-    vec3 response = total / (1.0 + (0.35 * luminance(total) + 0.65 * luminance(reference)) * LIGHT_RESPONSE);
+    float response = 1.0 / (1.0 + (0.35 * luminance(total) + 0.65 * luminance(reference)) * LIGHT_RESPONSE);
     // The sheen is reflected light: white, not tinted by the albedo. A metal's colour is mostly what it reflects
     // (added in the composite pass, see composite.fsh glossyReflection), its diffuse part is weaker - kept at three
     // quarters: vanilla's metal textures already paint the shine in.
-    vec3 color = s.albedo * response * (1.0 - 0.25 * s.metal) + sheen;
+    vec3 color = s.albedo * total * response * (1.0 - 0.25 * s.metal) + sheen;
+#ifdef DIM_OVERWORLD
+    // Away from the sky (caves, shut rooms) dim light shows little colour: the eye sees the dark in cool greys. Where
+    // the light on a surface, as it is seen, is dim, its colours fade and turn blue-grey: rock away from the torches
+    // reads cold and damp, the torches and the rock around them stay warm, and a lit room keeps its warmth. The moss
+    // of lush caves keeps more of its green.
+    // The cold reaches up to the light of a torch about six blocks away (torch-lit halls are lit to that level almost
+    // everywhere, and a lower limit changed nothing there), deep underground (below about y 50) a little further.
+    float underground = 1.0 - smoothstep(40.0, 56.0, s.playerPos.y + cameraPosition.y);
+    float seen = luminance((ambient + block) * s.ao) * sceneExposure();
+    float scotopic = caveShare(sky) * (1.0 - smoothstep(0.03, mix(0.28, 0.45, underground), seen))
+            * (mix(0.62, 0.75, underground) - 0.25 * lushCaves);
+    // Grey stone has no colour to lose: the cold shows as a blue-grey cast.
+    color = mix(color, vec3(luminance(color)) * vec3(0.78, 0.93, 1.3), scotopic);
+#endif
 
 #if defined WET_SURFACES && defined DIM_OVERWORLD
     // Rain darkens exposed surfaces; water stays as a glossy film only in the hollows.

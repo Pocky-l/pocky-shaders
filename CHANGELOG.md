@@ -4,13 +4,38 @@ All notable changes to this shader pack are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.1.1] - 2026-11-29
+## [2.2.0] - 2026-11-29
+### Added
+- Sunset Colours option (Sky and Fog): how vivid sunrises and sunsets are. At 1 (the default) they take rich tropical
+  colours: hot orange at the sun melting into pink and magenta, violet above and a deep blue sky, strongest over warm
+  land, beaches and the sea and calmer in cold lands; at 0 they look natural.
+- Each biome has its own light, a touch only, eased in as you walk: deserts, badlands and savannas warm and golden,
+  jungles lush, swamps and mangroves heavier with murky olive water, snowy lands and taigas crisp and cool, dark
+  forests a deeper shade, cherry groves soft and rosy, mushroom fields a little dreamy.
+- Lamplight shining into still water draws slow, moving light bands on the bottom of the pool.
+
+### Changed
+- Sunrise and sunset are new: the whole sky and every cloud change colour, from gold and orange by the sun through pink
+  and lilac to blue overhead, with a rose belt over the darkening sky opposite the sun. Cloud bases glow after
+  sunset, dawn is pinker than dusk, and golden hour has a warm glow around the sun instead of a creamy veil over the
+  sky and the land.
+- Homes: firelight pools around lanterns, hearths and torches and fades softly into the room, golden white by the
+  flame and a soft amber further out. A room lit from several sides is no longer evenly bright, and flames glow a
+  little in the dark.
+- Caves feel cold: away from the torches the rock turns blue-grey and loses its colour, while the torchlight around
+  it stays warm. Lush caves keep their green.
+- Cave water is clear and dark teal, a calm mirror at a low angle, instead of a milky grey.
+- The open sea is a deeper blue.
+- Light shafts stay closer to the sun and no longer lay a pale veil over the land at golden hour.
+
 ### Fixed
 - Black squares that flashed up here and there on the screen, mostly while moving.
 - Water and glass no longer cover things in front of them that the game draws after them: kelp and the riverbed no
   longer show through glass, ice and other see-through blocks held in hand, or through the arms and body that first
   person animation mods such as Punchy draw.
 - Under water the hand and the held item stay still instead of swaying with the view.
+- Rain splashes on water no longer show as dark blue squares.
+- The light streaks on still water fade out with distance instead of ending at a sharp line.
 
 ## [2.1.0] - 2026-10-30
 ### Added

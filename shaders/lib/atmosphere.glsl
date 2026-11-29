@@ -94,7 +94,11 @@ vec3 scatterAlong(vec3 dir, vec3 lightDir, vec3 illuminance, int steps) {
     float mu = dot(dir, lightDir);
     float haze = hazeFactor();
     float phaseR = rayleighPhase(mu);
-    float phaseM = miePhase(mu, MIE_G * (1.0 - 0.45 * overcast()));
+    // Around a low sun (about 2 to 25 degrees up) the haze's glow is held back and kept closer to the disc: at full
+    // strength it covered half the sky and the land below in a creamy white veil, where golden hour has a golden
+    // glow around the sun and blue sky above it. Sunset itself keeps all of it.
+    float lowSun = smoothstep(-0.02, 0.06, lightDir.y) * (1.0 - smoothstep(0.2, 0.45, lightDir.y));
+    float phaseM = miePhase(mu, mix(MIE_G, 0.86, lowSun) * (1.0 - 0.45 * overcast())) * (1.0 - 0.45 * lowSun);
 
     vec3 result = vec3(0.0);
     vec2 viewDepth = vec2(0.0);
@@ -204,42 +208,154 @@ float twilightAmount(float sunY) {
     return smoothstep(-0.2, -0.03, sunY) * (1.0 - smoothstep(0.02, 0.16, sunY));
 }
 
-// The colours of sunrise and sunset that single scattering alone cannot give (it leaves a thin red line at the
-// horizon under a grey sky): light scattered many times through the low, dusty air.
-//  - Over the sun a wide arch: gold and orange at the horizon, through rose into violet higher up. Sunrise is pinker,
-//    sunset more orange and red.
-//  - On the opposite side, where the moon sets or rises: once the sun is down, the blue-grey shadow of the Earth
-//    rises from the horizon, with the pink Belt of Venus above it.
-//  - Overhead the sky deepens into the blue hour (ozone absorption, which single scattering underplays).
-// Returns rgb to add and, in w, how much of the sky light the Earth's shadow takes away.
-vec4 twilightGlow(vec3 dir, vec3 sunDir) {
-    float amount = twilightAmount(sunDir.y);
-    if (amount <= 0.0) {
-        return vec4(0.0);
+// --- Sunrise and sunset ---------------------------------------------------------------------------------------
+// Designed, not simulated (2.2.0, rebuilt from scratch): the physical model only ever gave a coloured band along the
+// horizon under a grey sky, and adjusting it band by band looked patchy. At the best real sunsets the whole sky and
+// every cloud change colour, so from 8 degrees above the horizon to 9 below the sky is drawn from a palette of the
+// whole dome, set in display colours for six sun heights and turned into light for the exposure the game applies
+// there (tools/preview/twilight_preview.py shows the result on screen). Seven points per sun height: the horizon
+// under the sun, the glow over it, the sky between it and the zenith, the zenith, the sky away from the sun, the rose
+// belt over the Earth's shadow and the horizon opposite the sun. Two palettes, mixed by SUNSET_VIVIDNESS: a natural
+// clear sunset (gold, orange, a pink belt, blue above) and a tropical coastal one (hot orange melting into pink and
+// magenta, violet, a deep blue-violet sky). Clouds get their own colours: gold and orange towards the sun, pink and
+// magenta elsewhere, violet in shade.
+const float TWILIGHT_SUN[6] = float[](10.0, 4.0, 1.0, -2.0, -5.0, -9.0);
+const vec3 TWILIGHT_TROPICAL[42] = vec3[](
+    vec3(0.52210, 0.35084, 0.17921), vec3(0.61682, 0.49745, 0.34852), vec3(0.61649, 0.49330, 0.38495),
+    vec3(0.06996, 0.15274, 0.33857), vec3(0.16472, 0.23968, 0.40179), vec3(0.44303, 0.35985, 0.36829),
+    vec3(0.53874, 0.41190, 0.33589), vec3(0.38944, 0.19388, 0.06873), vec3(0.44158, 0.29065, 0.15151),
+    vec3(0.41128, 0.23089, 0.16801), vec3(0.04115, 0.10724, 0.27208), vec3(0.19082, 0.17972, 0.30506),
+    vec3(0.39336, 0.19153, 0.18290), vec3(0.40440, 0.21707, 0.16506), vec3(0.21991, 0.07148, 0.02152),
+    vec3(0.24052, 0.12517, 0.05092), vec3(0.21234, 0.07325, 0.08519), vec3(0.02140, 0.04590, 0.14516),
+    vec3(0.12420, 0.06878, 0.14464), vec3(0.22282, 0.07549, 0.08918), vec3(0.22554, 0.08471, 0.08251),
+    vec3(0.21654, 0.05371, 0.01891), vec3(0.22452, 0.08592, 0.03905), vec3(0.18190, 0.04710, 0.07138),
+    vec3(0.02213, 0.03210, 0.10733), vec3(0.10920, 0.04185, 0.11596), vec3(0.21896, 0.05986, 0.09762),
+    vec3(0.04552, 0.03909, 0.09749), vec3(0.20679, 0.03890, 0.01675), vec3(0.18581, 0.04542, 0.02882),
+    vec3(0.10717, 0.02433, 0.06781), vec3(0.01510, 0.01360, 0.06499), vec3(0.05009, 0.02443, 0.07731),
+    vec3(0.08198, 0.03169, 0.07385), vec3(0.01832, 0.01854, 0.05291), vec3(0.08561, 0.01551, 0.01220),
+    vec3(0.05638, 0.01561, 0.02358), vec3(0.03430, 0.01342, 0.04790), vec3(0.00635, 0.00767, 0.02769),
+    vec3(0.01375, 0.01227, 0.03782), vec3(0.01634, 0.01225, 0.03473), vec3(0.00874, 0.01027, 0.02925));
+const vec3 TWILIGHT_NATURAL[42] = vec3[](
+    vec3(0.52210, 0.35084, 0.17921), vec3(0.54702, 0.39092, 0.22403), vec3(0.52472, 0.49754, 0.45584),
+    vec3(0.06711, 0.14437, 0.33095), vec3(0.15607, 0.23882, 0.39201), vec3(0.38767, 0.39231, 0.42900),
+    vec3(0.47821, 0.43393, 0.38830), vec3(0.40116, 0.21811, 0.08539), vec3(0.45441, 0.31170, 0.17427),
+    vec3(0.43742, 0.31299, 0.24316), vec3(0.04585, 0.10725, 0.26583), vec3(0.15781, 0.19373, 0.29937),
+    vec3(0.34996, 0.24813, 0.23694), vec3(0.40989, 0.29907, 0.24327), vec3(0.22445, 0.08668, 0.02884),
+    vec3(0.24639, 0.13690, 0.05931), vec3(0.21860, 0.12945, 0.12345), vec3(0.02533, 0.05332, 0.14957),
+    vec3(0.09969, 0.09604, 0.14746), vec3(0.21232, 0.11427, 0.11695), vec3(0.20307, 0.11675, 0.10599),
+    vec3(0.21824, 0.06374, 0.02311), vec3(0.23009, 0.10092, 0.04589), vec3(0.16000, 0.08511, 0.10366),
+    vec3(0.02118, 0.03559, 0.11448), vec3(0.07450, 0.07149, 0.12762), vec3(0.17961, 0.08354, 0.10429),
+    vec3(0.03729, 0.04452, 0.08950), vec3(0.18239, 0.03593, 0.01799), vec3(0.13919, 0.04189, 0.03416),
+    vec3(0.06847, 0.04435, 0.08368), vec3(0.01173, 0.02032, 0.07255), vec3(0.03513, 0.03555, 0.07997),
+    vec3(0.05147, 0.04171, 0.07796), vec3(0.01560, 0.02038, 0.05255), vec3(0.07370, 0.01972, 0.01360),
+    vec3(0.04429, 0.02000, 0.02567), vec3(0.02203, 0.02028, 0.04697), vec3(0.00576, 0.00894, 0.03266),
+    vec3(0.01202, 0.01461, 0.03871), vec3(0.01208, 0.01385, 0.03463), vec3(0.00806, 0.01098, 0.03041));
+const vec3 TWILIGHT_CLOUDS[18] = vec3[](
+    vec3(0.74018, 0.67217, 0.60890), vec3(0.73584, 0.66001, 0.66178), vec3(0.21488, 0.22807, 0.33708),
+    vec3(0.51785, 0.40934, 0.29285), vec3(0.47399, 0.33267, 0.31260), vec3(0.14149, 0.13605, 0.22727),
+    vec3(0.23057, 0.10252, 0.04211), vec3(0.22675, 0.08695, 0.09547), vec3(0.04975, 0.04301, 0.10694),
+    vec3(0.22027, 0.07165, 0.03451), vec3(0.21721, 0.05129, 0.09100), vec3(0.04018, 0.03541, 0.09626),
+    vec3(0.18651, 0.03251, 0.03327), vec3(0.12004, 0.02642, 0.07319), vec3(0.02223, 0.01759, 0.05283),
+    vec3(0.03649, 0.01202, 0.02141), vec3(0.01935, 0.01077, 0.03215), vec3(0.00819, 0.00829, 0.02608));
+
+// How much of the sky the twilight palette draws (the physical model the rest): all of it from 8 degrees above the
+// horizon to 9 below, handing over smoothly by 14 above and 14 below.
+float twilightShare(float sunY) {
+    float deg = degrees(asin(clamp(sunY, -1.0, 1.0)));
+    return smoothstep(14.0, 8.0, deg) * smoothstep(-14.0, -9.0, deg);
+}
+
+// The palette row at or above the sun's height and the blend towards the next one down.
+void twilightKeys(float sunY, out int k, out float f) {
+    float deg = clamp(degrees(asin(clamp(sunY, -1.0, 1.0))), -9.0, 10.0);
+    k = 0;
+    for (int i = 1; i < 5; i++) {
+        if (deg < TWILIGHT_SUN[i]) {
+            k = i;
+        }
     }
-    float m = morning();
+    f = saturate((TWILIGHT_SUN[k] - deg) / (TWILIGHT_SUN[k] - TWILIGHT_SUN[k + 1]));
+}
+
+// One palette point at the sun's height, natural to tropical by the vividness (above 1 the tropical colours go
+// further).
+vec3 twilightPoint(int i, int k, float f, float vivid) {
+    vec3 natural = mix(TWILIGHT_NATURAL[k * 7 + i], TWILIGHT_NATURAL[k * 7 + 7 + i], f);
+    vec3 tropical = mix(TWILIGHT_TROPICAL[k * 7 + i], TWILIGHT_TROPICAL[k * 7 + 7 + i], f);
+    return max(mix(natural, tropical, vivid), 0.0);
+}
+
+// Sky radiance of sunrise and sunset in direction dir (world space, up is +y; below the horizon the horizon's).
+vec3 twilightPalette(vec3 dir, vec3 sunDir) {
+    int k;
+    float f;
+    twilightKeys(sunDir.y, k, f);
+    float vivid = sunsetVividness();
+    vec3 horizonToward = twilightPoint(0, k, f, vivid);
+    vec3 glow = twilightPoint(1, k, f, vivid);
+    vec3 midToward = twilightPoint(2, k, f, vivid);
+    vec3 zenith = twilightPoint(3, k, f, vivid);
+    vec3 midAway = twilightPoint(4, k, f, vivid);
+    vec3 belt = twilightPoint(5, k, f, vivid);
+    vec3 horizonAway = twilightPoint(6, k, f, vivid);
+    // Dawn is rosier than dusk (same brightness).
+    vec3 rose = vec3(1.0, 0.9, 1.08) / luminance(vec3(1.0, 0.9, 1.08));
+    vec3 dawn = mix(vec3(1.0), rose, 0.8 * morning());
+    glow *= dawn;
+    midToward *= dawn;
+    midAway *= dawn;
+    belt *= dawn;
+    horizonAway *= dawn;
+
     float la = length(dir.xz);
     float lb = length(sunDir.xz);
-    float toward = (la > 1e-4 && lb > 1e-4) ? 0.5 + 0.5 * dot(dir.xz / la, sunDir.xz / lb) : 0.5;
-    float away = 1.0 - toward;
+    // Clamped: straight opposite the sun rounding put it a hair below 0, and pow() of it gave NaN - a black column
+    // of sky (and of fogged land) opposite the sun.
+    float toward = (la > 1e-4 && lb > 1e-4) ? saturate(0.5 + 0.5 * dot(dir.xz / la, sunDir.xz / lb)) : 0.5;
     float e = max(dir.y, 0.0);
+    // The Earth's shadow rises opposite the sun as it sinks (none while the sun is up).
+    float shadowTop = max(-sunDir.y, 0.0) * 1.1;
+    // Towards the sun: the hot horizon, the glow over it, the sky above, the zenith. The bands are kept low so that
+    // the part of the sky in view runs through all of them, from orange through pink and lilac to blue (spread up to
+    // the zenith, the whole view was one pink).
+    vec3 towardSky = mix(horizonToward, glow, smoothstep(0.0, 0.05, e));
+    towardSky = mix(towardSky, midToward, smoothstep(0.04, 0.16, e));
+    towardSky = mix(towardSky, zenith, smoothstep(0.14, 0.6, e));
+    // Away from it: the shadow at the horizon, the belt over it, the sky above, the zenith.
+    vec3 awaySky = mix(horizonAway, belt, smoothstep(shadowTop * 0.6, shadowTop + 0.04, e));
+    awaySky = mix(awaySky, midAway, smoothstep(shadowTop + 0.05, shadowTop + 0.18, e));
+    awaySky = mix(awaySky, zenith, smoothstep(0.2, 0.6, e));
+    // The hot horizon spreads well to the sides of the sun, the sky above blends more evenly.
+    float side = mix(pow(toward, 2.2), pow(toward, 1.4), smoothstep(0.05, 0.3, e));
+    vec3 sky = mix(awaySky, towardSky, side);
+    // A soft, warm bloom right around the sun while it is near the horizon.
+    float angle = acos(clamp(dot(normalize(vec3(dir.x, e, dir.z) + vec3(0.0, 1e-5, 0.0)), sunDir), -1.0, 1.0));
+    return sky + glow * 0.3 * exp(-angle / 0.12) * smoothstep(-0.06, 0.0, sunDir.y);
+}
 
-    vec3 horizon = lowSunHue(sunDir.y + 0.04);
-    horizon = mix(horizon, vec3(1.0, 0.42, 0.38), 0.35 * m);
-    vec3 rose = mix(vec3(1.0, 0.42, 0.45), vec3(0.95, 0.45, 0.75), m);
-    float archHeight = mix(0.08, 0.28, toward * toward);
-    vec3 arch = mix(rose, horizon, exp(-e / 0.07)) * exp(-e / archHeight) * (0.15 + 0.85 * toward * toward);
-
-    float below = smoothstep(0.03, -0.05, sunDir.y);
-    float beltHeight = mix(0.06, 0.16, below);
-    float belt = exp(-sqr((e - beltHeight) / 0.08)) * away * away;
-    vec3 beltColor = mix(vec3(1.0, 0.55, 0.6), vec3(0.95, 0.55, 0.8), m);
-    float shadow = below * exp(-e / 0.06) * away * away * 0.45;
-
-    vec3 blueHour = vec3(0.1, 0.3, 1.0) * 0.014 * smoothstep(0.0, 0.6, e);
-    // Kept moderate: stronger, the pink and orange washed over the land, the sea and every cloud (fog, reflections and
-    // the ambient light all take the sky colour).
-    return vec4((arch * 0.22 + beltColor * belt * 0.07 + blueHour) * amount, shadow * amount);
+// Light of the clouds at sunrise and sunset, seen in direction dir: their lit faces (towards the sun, and their bases
+// once the sun is down) and their shaded ones.
+void twilightCloudColors(vec3 dir, vec3 sunDir, out vec3 lit, out vec3 shade) {
+    int k;
+    float f;
+    twilightKeys(sunDir.y, k, f);
+    float vivid = sunsetVividness();
+    float la = length(dir.xz);
+    float lb = length(sunDir.xz);
+    // Clamped: straight opposite the sun rounding put it a hair below 0, and pow() of it gave NaN - a black column
+    // of sky (and of fogged land) opposite the sun.
+    float toward = (la > 1e-4 && lb > 1e-4) ? saturate(0.5 + 0.5 * dot(dir.xz / la, sunDir.xz / lb)) : 0.5;
+    vec3 litToward = mix(TWILIGHT_CLOUDS[k * 3], TWILIGHT_CLOUDS[k * 3 + 3], f);
+    vec3 litAway = mix(TWILIGHT_CLOUDS[k * 3 + 1], TWILIGHT_CLOUDS[k * 3 + 4], f);
+    shade = mix(TWILIGHT_CLOUDS[k * 3 + 2], TWILIGHT_CLOUDS[k * 3 + 5], f);
+    lit = mix(litAway, litToward, pow(toward, 1.5));
+    // Natural sunsets: the same light, less saturated.
+    float colour = mix(0.55, 1.0, min(vivid, 1.0)) + 0.3 * max(vivid - 1.0, 0.0);
+    lit = max(mix(vec3(luminance(lit)), lit, colour), 0.0);
+    shade = max(mix(vec3(luminance(shade)), shade, colour), 0.0);
+    vec3 rose = vec3(1.0, 0.9, 1.08) / luminance(vec3(1.0, 0.9, 1.08));
+    // Lit clouds glow brighter than the sky behind them (as bright, they read as grey patches on it).
+    lit *= mix(vec3(1.0), rose, 0.6 * morning()) * 1.4;
 }
 
 // Full sky radiance (sun + moon scattering + faint airglow), in world space directions; rain blends in the overcast
@@ -250,8 +366,7 @@ vec3 skyRadiance(vec3 dir, vec3 sunDir, int steps) {
     // out a light grey-blue, brighter than a vanilla dusk.
     sky += scatterAlong(dir, -sunDir, MOON_TINT * MOON_ILLUMINANCE * moonPhaseLight(), steps / 2 + 1) * 0.35;
     vec3 airglow = vec3(0.0016, 0.0022, 0.0038) * (1.0 + 2.0 * saturate(dir.y));
-    vec4 twilight = twilightGlow(dir, sunDir);
-    sky *= SKY_RADIANCE_SCALE * (1.0 - twilight.w);
+    sky *= SKY_RADIANCE_SCALE;
     float twilightNow = twilightAmount(sunDir.y);
     // Near the horizon the light has crossed so much air that it was scattered many times over and comes out pale,
     // close to white. Single scattering alone reddens it there: a thin brownish band along the horizon by day and
@@ -261,7 +376,11 @@ vec3 skyRadiance(vec3 dir, vec3 sunDir, int steps) {
     // The low sun's light reaches the sky through the dusty lower air: richer colour than the clean model gives. By
     // day a touch more blue than the model as well: next to vanilla's deep blue it looked washed out.
     sky = max(mix(vec3(luminance(sky)), sky, 1.12 + 0.2 * twilightNow), 0.0);
-    sky += airglow + twilight.rgb;
+    sky += airglow;
+    float share = twilightShare(sunDir.y);
+    if (share > 0.0) {
+        sky = mix(sky, twilightPalette(dir, sunDir) + airglow, share);
+    }
     float cover = overcast();
     if (cover > 0.0) {
         // Below the horizon (reflections, fog looking down) the deck's light is what the ground bounces back.

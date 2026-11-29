@@ -120,8 +120,8 @@ float cloudShadow(vec3 playerPos, vec3 lightDir) {
 #endif
 }
 
-// Light of a cloud face with the given normal (a zero normal: seen from inside a cloud).
-vec3 cloudFaceLight(vec3 n, vec3 lightDir, vec3 directColor, vec3 ambientColor) {
+// Light of a cloud face with the given normal (a zero normal: seen from inside a cloud), seen in direction dir.
+vec3 cloudFaceLight(vec3 n, vec3 dir, vec3 lightDir, vec3 directColor, vec3 ambientColor) {
     // Vanilla face shading (top 1, east/west 0.9, north/south 0.8, bottom 0.7) keeps the blocky look readable.
     float face = n.y > 0.5 ? 1.0 : (n.y < -0.5 ? 0.7 : (abs(n.x) > 0.5 ? 0.9 : 0.8));
     // Faces the sun shines on get all of it (warm sides at sunset); light scattered through the cloud reaches the
@@ -129,20 +129,32 @@ vec3 cloudFaceLight(vec3 n, vec3 lightDir, vec3 directColor, vec3 ambientColor) 
     float sun = 0.35 + 0.65 * saturate(dot(n, lightDir));
     // At night only a faint moonlit grey, a little lighter than the dark sky (lit by the night's ambient floor they
     // were pale grey shapes on a light sky).
-    float night = smoothstep(0.05, -0.1, sunDirection().y);
-    vec3 clear = (ambientColor * 1.05 * mix(1.0, 0.45, night) + directColor * sun) / PI * face;
-    // High up the clouds still catch the low sun when the land is already in its shadow: at sunset and through the
-    // twilight they glow orange and pink.
     vec3 sunDir = sunDirection();
-    float twilight = smoothstep(-0.12, -0.02, sunDir.y) * (1.0 - smoothstep(0.04, 0.25, sunDir.y));
-    if (twilight > 0.0) {
-        // Saturated, so the glow stays orange and pink instead of washing out to cream; rose at sunrise.
-        vec3 hue = lowSunHue(sunDir.y + 0.03);
-        hue = mix(hue * hue, vec3(1.0, 0.62, 0.68), 0.35 * morning());
-        // A third of the saturation taken out: the full colour painted every cloud flat bubblegum pink.
-        hue = mix(vec3(luminance(hue)), hue, 0.65);
-        vec3 glow = hue * SUN_ILLUMINANCE * 0.08 * twilight;
-        clear += glow * (0.35 + 0.65 * saturate(dot(n, sunDir))) / PI * face;
+    float night = smoothstep(0.05, -0.1, sunDir.y);
+    vec3 clear = (ambientColor * 1.05 * mix(1.0, 0.45, night) + directColor * sun) / PI * face;
+    // Sunrise and sunset (see twilightPalette): every cloud over the sky takes the colour of the light - gold and
+    // orange towards the sun, pink and magenta overhead and away from it, violet in their shade. While the sun is up
+    // the faces towards it are lit; once it is down the light comes up from under the horizon, so the bases glow
+    // while the tops already lie in the Earth's shadow.
+    float share = twilightShare(sunDir.y);
+    if (share > 0.0) {
+        vec3 lit;
+        vec3 shade;
+        twilightCloudColors(dir, sunDir, lit, shade);
+        // High clouds see the sun below them a little before it sets for the land: their bases light up from about
+        // 3 degrees above the horizon.
+        // Crisp, directional light: the faces turned to the sun shine brightest, the faces turned away keep a lilac
+        // shade, the bases glow peach and pink; once the sun is down the tops fall into the Earth's shadow. Lit
+        // evenly, the clouds were flat shapes melting into the sky; with shaded bases, grey lids over a pink sky.
+        float under = smoothstep(0.0, -0.05, sunDir.y);
+        vec2 toSun = sunDir.xz / max(length(sunDir.xz), 1e-4);
+        float sideLit = saturate(dot(n.xz, toSun));
+        float before = n.y > 0.5 ? 0.6 : (n.y < -0.5 ? 0.75 : mix(0.05, 1.0, sideLit));
+        float after = n.y < -0.5 ? 0.9 : (n.y > 0.5 ? 0.15 : 0.25 + 0.65 * sideLit);
+        float litShare = dot(n, n) > 0.5 ? mix(before, after, under) : 0.6;
+        // Faces turned to the sun shine brighter than the rest of the cloud.
+        vec3 litFace = lit * (1.0 + 1.0 * sideLit * (1.0 - under));
+        clear = mix(clear, mix(shade, litFace, litShare) * face, share);
     }
     // Under rain only the grey sky lights them, and they must stay darker than it from below - lighter clouds on a
     // darker sky read as holes in it. Grey like vanilla's rain clouds, darker still in a thunderstorm. The overcast
@@ -239,8 +251,8 @@ vec4 cloudSlab(vec3 origin, vec3 dir, float maxDist, vec3 lightDir, vec3 directC
             // Rain clouds are denser.
             float a = (1.0 - exp(-(tNext - t) * CLOUD_DENSITY * (1.0 + 0.5 * rainStrength))) * density
                     * cloudRangeFade(t);
-            vec3 c = cloudFaceLight(lod > 0.0 ? mix(faceNormal, slabFace, lod) : faceNormal, lightDir, directColor,
-                    ambientColor);
+            vec3 c = cloudFaceLight(lod > 0.0 ? mix(faceNormal, slabFace, lod) : faceNormal, dir, lightDir,
+                    directColor, ambientColor);
             c += cloudFlash(mid);
             c = mix(skyColor, c, cloudClarity(t));
             light += c * a * transmittance;
@@ -281,7 +293,7 @@ vec4 cloudPlane(float height, vec3 origin, vec3 dir, float maxDist, vec3 lightDi
     vec2 p = origin.xz + dir.xz * t;
     float sharpness = 1.0 - smoothstep(0.35, 1.0, t * (1.4 / viewHeight) / max(abs(dir.y), 0.03) / CLOUD_CELL);
     float a = cloudCover(p, sharpness) * opacity * cloudRangeFade(t);
-    vec3 c = cloudFaceLight(vec3(0.0, -sign(dir.y), 0.0), lightDir, directColor, ambientColor)
+    vec3 c = cloudFaceLight(vec3(0.0, -sign(dir.y), 0.0), dir, lightDir, directColor, ambientColor)
             + cloudFlash(vec3(p.x, height, p.y));
     c = mix(skyColor, c, cloudClarity(t));
     return vec4(c * a, 1.0 - a);

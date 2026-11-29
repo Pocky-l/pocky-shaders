@@ -87,15 +87,19 @@ vec3 waterNormal(vec2 worldXZ, float strength, float detail) {
     return normalize(vec3((h - hx) / e * s, 1.0, (h - hz) / e * s));
 }
 
-// Bright wavy lines of sunlight focused by the waves onto the bottom (0..1).
-float waterCaustics(vec2 worldXZ) {
-    float t = frameTimeCounter * 0.5;
+// Bright wavy lines of light focused by the waves onto the bottom (0..1), the pattern at the given time.
+float waterCausticsAt(vec2 worldXZ, float t) {
     vec2 p = worldXZ * 0.9;
     float a = valueNoise(p + vec2(t, t * 0.6));
     float b = valueNoise(mat2(0.8, -0.6, 0.6, 0.8) * p * 1.3 - vec2(t * 0.7, -t * 0.4) + 7.0);
     // Where the two moving fields cross, a thin bright vein appears.
     float veins = 1.0 - saturate(abs(a - b) * 5.0);
     return veins * veins * veins;
+}
+
+// Sunlight caustics, moving with the waves.
+float waterCaustics(vec2 worldXZ) {
+    return waterCausticsAt(worldXZ, frameTimeCounter * 0.5);
 }
 
 // Broken streaks of foam on very shallow water (0..1).

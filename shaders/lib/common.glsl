@@ -24,6 +24,19 @@ uniform float thunderStrength;
 uniform float snowWeather;
 // 1 in swamps, 0.6 at rivers (custom uniform, shaders.properties): ground mist covers them.
 uniform float mistBiome;
+// The biome at the camera, each 0..1 and eased while walking from one biome to another (custom uniforms,
+// shaders.properties): the mood of the land (grade() in tonemap.glsl, the light colours in prepare.fsh) and of caves.
+uniform float biomeHot;         // hot, dry land: desert, badlands, savanna
+uniform float biomeCold;        // cold land: taiga about a third, snowy land and peaks fully
+uniform float biomeJungle;
+uniform float biomeSwamp;       // swamps and mangrove swamps
+uniform float biomeMushroom;
+uniform float biomeDarkForest;
+uniform float biomeCherry;
+uniform float biomeTropical;   // warm and coastal land: beaches, the sea, jungle, savanna, desert, badlands
+uniform float biomeMangrove;
+uniform float deepDark;
+uniform float lushCaves;
 // Iris: a lightning bolt relative to the camera, w = 1 while one exists.
 uniform vec4 lightningBoltPosition;
 uniform float viewWidth;
@@ -148,6 +161,45 @@ float stormDarkness() { return thunderStrength * (1.0 - snowWeather); }
 // The game's Brightness option (0 = Moody, 0.5 = default, 1 = Bright) as a factor on the darkest light: like vanilla
 // it lifts dark places, from about half to about twice the default.
 float brightnessLift() { return mix(0.5, 2.0, screenBrightness) / 1.25; }
+
+// How far a surface is from the sky by its sky light (0..1): 1 in caves and shut rooms, 0 from half sky light up.
+float caveShare(float skyLight) { return 1.0 - smoothstep(0.0, 0.5, skyLight); }
+
+// How much the eye is out under the sky (0 in caves and houses), from the smoothed sky light at the eye.
+float outdoorShare() { return smoothstep(0.35, 0.8, float(eyeBrightnessSmooth.y) / 240.0); }
+
+// The grade of the biome around the camera, out under the sky only (in caves and houses the place's own light
+// decides): x = extra warmth in WARMTH units, yzw = white balance. A touch each - noon stays near the game's colours.
+vec4 biomeMood() {
+    float o = outdoorShare();
+    float warmth = (0.7 * biomeHot + 0.3 * biomeCherry - 0.4 * biomeCold - 0.3 * biomeSwamp) * o;
+    vec3 balance = mix(vec3(1.0), vec3(0.993, 1.0, 1.015), biomeCold * o);
+    balance *= mix(vec3(1.0), vec3(0.99, 1.012, 0.985), biomeJungle * o);
+    balance *= mix(vec3(1.0), vec3(0.995, 1.01, 0.95), biomeSwamp * o);
+    balance *= mix(vec3(1.0), vec3(1.015, 0.985, 1.025), biomeMushroom * o);
+    balance *= mix(vec3(1.0), vec3(0.985, 1.005, 0.995), biomeDarkForest * o);
+    balance *= mix(vec3(1.0), vec3(1.01, 0.99, 1.0), biomeCherry * o);
+    return vec4(warmth, balance);
+}
+
+// Saturation change of the biome's grade (0 = none): lush jungle and dreamy mushroom fields fuller, a swamp, the dark
+// forest, cold land and the soft cherry grove a little muted.
+float biomeSaturation() {
+    return (0.04 * biomeHot + 0.07 * biomeJungle + 0.05 * biomeMushroom - 0.09 * biomeSwamp - 0.04 * biomeDarkForest
+            - 0.03 * biomeCold - 0.02 * biomeCherry) * outdoorShare();
+}
+
+// How vivid this sunrise or sunset is (0 natural .. 1.5): the option, at its full strength over warm land, beaches
+// and the sea, a little calmer over temperate land and calmer still in cold lands.
+float sunsetVividness() {
+    float warm = max(biomeTropical, biomeMangrove);
+    return SUNSET_VIVIDNESS * mix(0.7, 1.0, warm) * (1.0 - 0.45 * biomeCold);
+}
+
+// Exposure of the biome's light: the bright, clear desert a touch brighter, a swamp and the dark forest heavier.
+float biomeExposure() {
+    return 1.0 + (0.03 * biomeHot - 0.1 * biomeSwamp - 0.08 * biomeDarkForest) * outdoorShare();
+}
 
 // How clearly the sun (or moon) disc itself shows: highlights mirror the disc, and behind a rain or storm deck there is
 // none to mirror - only the dim light that comes through the clouds, which lights surfaces but makes no glints.

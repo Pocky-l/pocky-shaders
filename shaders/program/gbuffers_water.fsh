@@ -76,8 +76,9 @@ void main() {
             // The 3/15 of a flowing top only tags it as running (composite takes it off before drawing foam).
             foam = side ? 0.3 + 0.55 * streak : 3.0 / 15.0 + 0.3 * streak;
         } else {
-            // At most 1/15 once stored: running water always stores more (composite tells them apart by it).
-            foam = streak * 0.06 * (1.0 - smoothstep(16.0, 48.0, dist));
+            // At most 1/15 once stored: running water always stores more (composite tells them apart by it). Stored
+            // as 0 or 1/15 only, so composite fades it with distance: faded here, it cut off at a hard line.
+            foam = streak * 0.06;
         }
         if (puddleTag == 1) {
             // Exactly 2/15 marks a Petrichor puddle (composite: 0..1 still water, 2 puddle, 3+ running).

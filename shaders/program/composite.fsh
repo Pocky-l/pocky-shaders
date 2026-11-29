@@ -28,6 +28,8 @@ uniform sampler2D colortex9;
 uniform sampler2D colortex10;
 uniform sampler2D depthtex0;
 uniform sampler2D depthtex1;
+// Depth without translucents and without the hand.
+uniform sampler2D depthtex2;
 #ifdef DISTANT_HORIZONS
 uniform sampler2D dhDepthTex0;
 uniform sampler2D dhDepthTex1;
@@ -80,6 +82,11 @@ vec4 unpackWater(float encoded) {
 // View depth of the nearest opaque surface (vanilla chunks, then Distant Horizons), -1e6 for the sky.
 float opaqueViewZ(vec2 uv) {
     float depth = texture(depthtex1, uv).r;
+    // The hand and the held item (squeezed into depths around 0.5) are not part of the world: reflections and the
+    // depth of the water pass under them.
+    if (depth < 0.56) {
+        depth = texture(depthtex2, uv).r;
+    }
     if (depth < 1.0) {
         return screenToView(vec3(uv, depth)).z;
     }
@@ -131,6 +138,13 @@ vec4 screenReflection(vec3 viewPos, vec3 viewDir, float noise, out vec3 hitView)
             vec2 uv = viewToScreen(b).xy;
             if (opaqueViewZ(uv) - b.z > 0.4 + 0.02 * length(b)) {
                 continue;
+            }
+            // Never mirror the hand, the held item or models some mods draw after the terrain (not in depthtex1, but
+            // their colour is in colortex0 over the surface the ray found): the water showed the player's arm.
+            float hitDepth = texture(depthtex0, uv).r;
+            if (hitDepth < 0.56 || hitDepth < texture(depthtex1, uv).r - 2e-6
+                    && hitDepth < texture(colortex10, uv).r - 2e-6) {
+                return vec4(0.0);
             }
             vec2 edge = smoothstep(vec2(0.0), vec2(0.08), uv) * smoothstep(vec2(1.0), vec2(0.92), uv);
             // Rays that ran long are the least reliable: fade them out rather than end on a hard line.
@@ -331,11 +345,24 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
                     * smoothstep(0.0, 0.1, sunDirection().y)
                     * smoothstep(0.5, 0.9, sky) * cloudShadow(surfacePlayer, l);
             below *= 1.0 + caustics * 0.8;
+            // Lamplight shining into still water draws the same veins on the floor around the lamp, slower and
+            // softer: a lantern by a cave pool, glow berries over an underground lake, a torch by a pond at night.
+            float lampLight = running ? 0.0 : smoothstep(0.2, 0.65, waterBlock);
+            if (lampLight > 0.0) {
+                vec2 q = (floorPlayer + cameraPosition).xz * 0.8;
+                below *= 1.0 + waterCausticsAt(q, frameTimeCounter * 0.22) * lampLight * 1.4;
+            }
         }
     }
 #endif
 
     vec3 result;
+    // How far out at sea: the floor drops away from the shore, so the depth under the surface tells (open ocean is
+    // 15..30 blocks deep). Water over the far end of the world (no floor seen) counts as open sea.
+    float sea = floorIsSky ? 1.0 : smoothstep(3.0, 28.0, depthBelow);
+    if (puddle) {
+        sea = 0.0;
+    }
     if (isEyeInWater == 1) {
         // Seen from below. Within Snell's window (about 49 degrees around straight up) the world above shows through,
         // bent by the waves; further out the surface mirrors the water below it (total internal reflection), so the
@@ -362,15 +389,13 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
         vec3 mirrored = (light + blockGlow * 0.5) * vec3(0.05, 0.22, 0.26) * 1.4 + vec3(0.002, 0.006, 0.008);
         result = mix(mirrored, below * 0.9, through);
     } else {
-        // How far out at sea: the floor drops away from the shore, so the depth under the surface tells (open ocean is
-        // 15..30 blocks deep). Water over the far end of the world (no floor seen) counts as open sea.
-        float sea = floorIsSky ? 1.0 : smoothstep(3.0, 28.0, depthBelow);
-        if (puddle) {
-            sea = 0.0;
-        }
         // Absorption (reds go first) and in-scattered light colour the water with depth; out at sea the bottom fades
         // away sooner.
         vec3 absorb = (vec3(0.40, 0.11, 0.08) + (1.0 - tint) * 0.12) / WATER_CLARITY * (1.0 + 1.5 * sea);
+        // Swamp and mangrove water (the game tints it olive and green instead of blue) is murky with peat: the blue
+        // goes first and the bottom is gone within a couple of blocks under an olive-brown body.
+        float murky = smoothstep(-0.05, 0.06, tint.g - tint.b);
+        absorb = mix(absorb, vec3(0.55, 0.42, 0.8) / WATER_CLARITY, murky);
         vec3 transmit = exp(-absorb * waterDist);
 #ifdef DIM_OVERWORLD
         vec3 light = (ambientLightColor() * 0.6 + directLightColor() * 0.15) / PI * sky * sky;
@@ -381,11 +406,12 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
         // Shallows glow turquoise over the bottom, open deep water turns a darker, richer blue.
         vec3 shallowScatter = mix(vec3(0.05, 0.22, 0.26), tint * vec3(0.3, 0.5, 0.55), 0.5);
         vec3 deepScatter = mix(vec3(0.02, 0.10, 0.22), tint * vec3(0.15, 0.3, 0.5), 0.5);
-        // Open sea: a dark, deep marine blue.
-        vec3 seaScatter = deepScatter * vec3(0.4, 0.55, 0.6);
+        // Open sea: a deep marine blue (darker and greyer, the ocean read as a dull navy pool).
+        vec3 seaScatter = deepScatter * vec3(0.4, 0.6, 0.78);
         vec3 scatterColor = light * mix(mix(shallowScatter, deepScatter, smoothstep(3.0, 18.0, waterDist)), seaScatter, sea);
         // Churned storm water turns slate grey-green.
         scatterColor = mix(scatterColor, vec3(luminance(scatterColor)) * vec3(0.8, 1.0, 1.0), 0.5 * thunderStrength);
+        scatterColor = mix(scatterColor, light * vec3(0.05, 0.065, 0.03), murky);
         // The game's water colour (the biome tint) filters what shows through, as on vanilla's water texture: by
         // absorption alone a one-block pool over sand was a clear, almost white pane.
         vec3 tintFilter = sqrt(srgbToLinear(tint) / max(max(tint.r, max(tint.g, tint.b)), 0.05));
@@ -402,14 +428,17 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
             vec3 bodyLight = vec3(0.05);
 #endif
             bodyLight = vanillaLightResponse(bodyLight + WATER_DARK_LIGHT) + blockGlow;
-            float share = 0.35 * (1.0 - smoothstep(1.5, 8.0, waterDist));
+            // Away from the sky (a cave pool) the water stays clear: lit only by lamps, the body colour turned a pool
+            // over moss or stone into a pale grey slab.
+            float share = 0.35 * (1.0 - smoothstep(1.5, 8.0, waterDist)) * mix(0.3, 1.0, smoothstep(0.2, 0.7, sky));
             result = mix(result, srgbToLinear(tint) * 0.55 * bodyLight, share);
         }
         // The lamp's light scattered in the water: warm near it, turning the water's own blue-green with depth (the
-        // red goes first). A puddle's film is too thin to glow - the lit ground shows through it.
+        // red goes first). A puddle's film is too thin to glow - the lit ground shows through it. Still water is
+        // clear: a faint teal glow only (a stronger, warm one turned a lamp-lit cave pool to milk).
         vec3 glowColor = mix(vec3(1.0), vec3(0.45, 0.8, 0.85) * mix(vec3(1.0), srgbToLinear(tint) * 1.5, 0.3),
-                smoothstep(0.5, 4.0, waterDist));
-        result += blockGlow * glowColor * 0.35 * (1.0 - exp(-waterDist * 0.7 / WATER_CLARITY));
+                running ? smoothstep(0.5, 4.0, waterDist) : smoothstep(0.1, 2.0, waterDist));
+        result += blockGlow * glowColor * (running ? 0.35 : 0.2) * (1.0 - exp(-waterDist * 0.7 / WATER_CLARITY));
         if (running) {
             // A stream or a waterfall is only a block or less of water: by absorption alone it was clear as glass.
             // Like vanilla's flowing water it carries its own body colour: the biome's water tint, lit like a block.
@@ -443,6 +472,12 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
         fresnel *= mix(1.0, 0.7, smoothstep(80.0, 400.0, surfaceDist));
         // Broken, falling water is no mirror: a waterfall reflected the sky like a pane of glass.
         fresnel *= falling ? 0.5 : 1.0;
+        // Open sea keeps more of its deep blue under the pale sky it mirrors.
+        fresnel *= mix(1.0, 0.82, sea);
+        // Still water away from the sky (a cave pool, an underground lake) lies calm: a true mirror at a low angle,
+        // dark and clear looking down into it.
+        float calm = running || puddle ? 0.0 : 1.0 - smoothstep(0.2, 0.6, sky);
+        fresnel = mix(fresnel, 0.02 + 0.98 * pow(1.0 - saturate(dot(-viewDir, viewNormal)), 5.0), calm);
         // Where nothing is found to mirror (no hit on screen, and no open sky above - a cave, under a roof) the water
         // keeps its own colour: mirroring black there cut dark, ragged bands into the reflection.
         vec3 reflection = result;
@@ -480,9 +515,24 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
         // Sun glitter. Waves finer than a pixel and distant water widen the highlight instead of breaking it into
         // single sparkling pixels; the peak is capped for the same reason.
         vec3 l = lightDirection();
-        float roughness = 0.06 + min(normalSpread * 1.5, 0.2) + 0.06 * smoothstep(48.0, 400.0, surfaceDist);
-        float spec = min(ggxSpecular(worldNormal, -normalize(surfacePlayer), l, roughness), 6.0) * discClarity();
-        result += directLightColor() * spec * smoothstep(0.5, 0.9, sky) * cloudShadow(surfacePlayer, l);
+        vec3 glitterLight = directLightColor();
+        // A low sun lays a path of glints across the water towards it, in the colour of its disc, which stays bright
+        // at the horizon while its light on the land fades out.
+        vec3 sunNow = sunDirection();
+        float sunPath = smoothstep(-0.01, 0.02, sunNow.y) * (1.0 - smoothstep(0.1, 0.3, sunNow.y));
+        if (sunPath > 0.0) {
+            l = sunNow;
+            glitterLight = max(glitterLight, lowSunGlare() * 5.0);
+        }
+        // The low sun's path is a broad band of glints, not a thin line.
+        float roughness = 0.06 + min(normalSpread * 1.5, 0.2) + 0.06 * smoothstep(48.0, 400.0, surfaceDist)
+                + 0.07 * sunPath;
+        float spec = ggxSpecular(worldNormal, -normalize(surfacePlayer), l, roughness);
+        // A sun at the horizon meets the water at a grazing angle: the glints come from the wave sides turned to it,
+        // not from the mean surface (its n.l alone put out the whole path).
+        spec = mix(spec, spec / max(saturate(dot(worldNormal, l)), 1e-3) * 0.4, sunPath);
+        spec = min(spec, 6.0) * discClarity();
+        result += glitterLight * spec * smoothstep(0.5, 0.9, sky) * cloudShadow(surfacePlayer, l);
 #endif
     }
 #endif
@@ -501,6 +551,10 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
         vec3 tintColor = srgbToLinear(tint);
         foamLight *= mix(vec3(1.0), tintColor / max(max(tintColor.r, max(tintColor.g, tintColor.b)), 1e-3), 0.3);
         float foam = running && !falling ? max(runningFoam - 3.0 / 15.0, 0.0) : runningFoam;
+        if (!running) {
+            // The still water sheen thins out with distance instead of ending at a line.
+            foam *= 1.0 - smoothstep(16.0, 48.0, surfaceDist);
+        }
         result = mix(result, foamLight * 0.85, foam * 0.75);
     }
 
@@ -542,7 +596,9 @@ vec3 lightShafts(vec2 uv, float noise) {
     }
     vec2 lightUv = viewToScreen(shadowLightPosition).xy;
     vec3 viewDir = normalize(screenToView(vec3(uv, 1.0)));
-    float facing = pow(saturate(dot(viewDir, normalize(shadowLightPosition))), 4.0);
+    // Kept close to the sun: a wide cone laid an even, milky veil over the land towards a low sun (haze, which the
+    // pack does not want); the rays through the gaps are what should show.
+    float facing = pow(saturate(dot(viewDir, normalize(shadowLightPosition))), 7.0);
     if (facing < 0.002) {
         return vec3(0.0);
     }
@@ -560,10 +616,17 @@ vec3 lightShafts(vec2 uv, float noise) {
     float eyeSky = float(eyeBrightnessSmooth.y) / 240.0;
     // Half neutral: the light scattered in the air is paler than the low sun itself (a saturated gold flooded the screen).
     vec3 light = directLightColor();
+    // A sun right at the horizon lights almost nothing, but its rays through the clouds are at their best.
+    light = max(light, lowSunGlare() * 8.0);
     light = mix(vec3(luminance(light)), light, 0.5);
     // Humid air shows the rays best: after a rain, and above all in a sun shower, the sun through the falling drops.
     float humid = 1.0 + 0.6 * afterRain() + 1.2 * sunShower() * rainStrength;
-    return light * lit * facing * 0.025 * LIGHT_SHAFT_STRENGTH * eyeSky * (1.0 - overcast() * 0.8) * humid;
+    // Less over the land than in the sky, and less with the sun low, where the land in front of it is dark and the
+    // added light showed most as a veil.
+    float overLand = isSkyAt(uv) ? 1.0 : 0.6;
+    float lowSun = isSkyAt(uv) ? 1.0 : mix(0.55, 1.0, smoothstep(0.1, 0.4, lightDirection().y));
+    return light * lit * facing * 0.025 * LIGHT_SHAFT_STRENGTH * eyeSky * (1.0 - overcast() * 0.8) * humid * overLand
+            * lowSun;
 #else
     return vec3(0.0);
 #endif
@@ -606,7 +669,10 @@ void main() {
     // behind it: the translucent hand (glass, ice, slime in hand), models some mods draw late (Punchy's first person
     // arms and body). The water and glass stay behind it. Particles and rain are see-through and
     // have their own layer: the water under them is still drawn.
-    bool drawnLater = hand || (sceneDepth < texture(colortex10, texcoord).r - 2e-6 && particles.a <= 0.0);
+    // Late means nearer than the opaque scene (depthtex1) as well as nearer than the vanilla translucents: without the
+    // first test every plain opaque pixel (no translucent there, colortex10 = 1) counted as late and lost its gloss.
+    bool drawnLater = hand || (sceneDepth < texture(depthtex1, texcoord).r - 2e-6
+            && sceneDepth < texture(colortex10, texcoord).r - 2e-6 && particles.a <= 0.0);
     if (drawnLater) {
         waterData = vec4(0.5, 0.5, 0.0, 0.0);
         translucent = vec4(0.0);

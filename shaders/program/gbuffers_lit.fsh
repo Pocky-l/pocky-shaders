@@ -173,6 +173,12 @@ void main() {
     // Some particles (modded ones especially) come without a usable sky light and turned black in the open: they are
     // never darker than the sky light around the player.
     s.lightmap.y = max(s.lightmap.y, float(eyeBrightnessSmooth.y) / 240.0);
+#ifdef DIM_OVERWORLD
+    // The game's rain splashes and drips are deep blue pixels: on the lighter water of the pack they showed as dark
+    // blue squares all over a pond in the rain. Clear water like the rain streaks: most of the blue taken out, lighter.
+    float drop = smoothstep(0.15, 0.35, s.albedo.b - max(s.albedo.r, s.albedo.g)) * rainStrength * (1.0 - snowWeather);
+    s.albedo = mix(s.albedo, vec3(luminance(s.albedo)) * vec3(0.8, 0.9, 1.1) * 3.0, 0.65 * drop);
+#endif
 #endif
     s.material = material;
     setFinish(s, finish);

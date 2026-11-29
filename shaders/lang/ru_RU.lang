@@ -61,6 +61,8 @@ option.LIGHT_SHAFTS.comment=Лучи света сквозь просветы, �
 option.LIGHT_SHAFT_STRENGTH=Сила лучей
 option.FOG_DENSITY=Плотность тумана
 option.FOG_DENSITY.comment=Дымка вдали, туман в дождь и утренний туман.
+option.SUNSET_VIVIDNESS=Цвета закатов
+option.SUNSET_VIVIDNESS.comment=Насколько яркие рассветы и закаты. 0 = естественные, 1 = сочные тропические цвета: горячий оранжевый у солнца, розовый, фиолетовый и глубокое бирюзово-синее небо. Ярче всего над тёплыми землями и морем, спокойнее в холодных краях.
 option.VALLEY_MIST=Утренний туман
 option.VALLEY_MIST.comment=Низкий туман в долинах и дымка над землёй на рассвете.
 option.LOW_HAZE=Туман у земли

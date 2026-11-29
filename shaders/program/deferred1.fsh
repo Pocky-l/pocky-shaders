@@ -96,7 +96,25 @@ float screenSpaceShadow(vec3 viewPos, vec3 viewLight, float noise) {
 // and a faint wide one, in the colour of the sun (gone behind a rain deck, like the disc).
 vec3 sunGlow(vec3 dir, vec3 sunDir) {
     float a = acos(clamp(dot(dir, sunDir), -1.0, 1.0));
-    return sunDiscColor() * (0.12 * exp(-a / 0.05) + 0.02 * exp(-a / 0.3));
+    // A low sun shines through a bright golden-white halo a few degrees wide (only in the sky: no haze over the land).
+    // The wide, pale glow of the high sun turned into a creamy veil over half the sky at golden hour, and without any
+    // halo the low sun vanished into the sunset colours.
+    float low = 1.0 - smoothstep(0.05, 0.4, sunDir.y);
+    vec3 c = sunDiscColor();
+    return c * 0.12 * exp(-a / 0.05) + c * 0.02 * exp(-a / 0.3) * (1.0 - low);
+}
+
+// The low sun's halo, laid over the clouds as well (glare of the bright disc, as the eye sees it), in the sky only.
+vec3 sunHalo(vec3 dir, vec3 sunDir) {
+    float a = acos(clamp(dot(dir, sunDir), -1.0, 1.0));
+    // A bright white core about four degrees wide around the square disc, a golden glow around it, a faint wide
+    // shine. The sky around it stays a deeper gold, or the sun had nothing to stand out from.
+    // Right at the horizon the core is a deep gold, a few degrees up white.
+    vec3 glare = lowSunGlare();
+    float horizon = 1.0 - smoothstep(0.0, 0.08, sunDir.y);
+    vec3 core = vec3(luminance(glare)) * mix(vec3(1.08, 1.0, 0.9), vec3(1.25, 0.95, 0.55), horizon);
+    return core * 3.0 * (1.0 - smoothstep(0.015, 0.06, a)) + glare * (0.6 * exp(-a / 0.1) + mix(0.3, 0.5, horizon)
+            * exp(-a / 0.4));
 }
 #endif
 
@@ -167,6 +185,9 @@ void main() {
         vec4 clouds = cloudLayers(dir, sceneDist, lightDirection(), directLightColor(), ambientLightColor(), skyBehind,
                 CLOUD_STEPS);
         color = color * clouds.a + clouds.rgb;
+        if (sky) {
+            color += sunHalo(dir, sunDir);
+        }
         outCloudTransmittance = vec4(clouds.a);
     }
 #endif

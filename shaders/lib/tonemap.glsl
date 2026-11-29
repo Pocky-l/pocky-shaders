@@ -47,12 +47,26 @@ vec3 grade(vec3 color) {
     float white = 0.0;
     float snowLight = 0.0;
 #endif
-    float warmth = WARMTH * (1.0 - 0.85 * cover) * (1.0 + 0.6 * shower) * (1.0 - 0.5 * snowLight);
+#ifdef DIM_OVERWORLD
+    // Each biome in its own light, a touch only (noon stays near the game's colours), out under the sky: hot, dry land
+    // warm and clear (savanna golden), the jungle lush, swamps heavy and murky, cold land crisp and cool, the dark
+    // forest a moody shade, the cherry grove soft and warm, mushroom fields a little dreamy.
+    vec4 mood = biomeMood();
+    float moodWarmth = mood.x;
+    vec3 moodBalance = mood.yzw;
+    float moodSaturation = biomeSaturation();
+#else
+    float moodWarmth = 0.0;
+    vec3 moodBalance = vec3(1.0);
+    float moodSaturation = 0.0;
+#endif
+    float warmth = (WARMTH + moodWarmth) * (1.0 - 0.85 * cover) * (1.0 + 0.6 * shower) * (1.0 - 0.5 * snowLight);
     vec3 warm = vec3(1.0 + 0.015 * warmth, 1.0 + 0.003 * warmth, 1.0 - 0.02 * warmth);
-    color *= warm * mix(vec3(1.0), vec3(0.97, 1.0, 1.04), cover) * mix(vec3(1.0), vec3(0.985, 1.0, 1.03), snowLight);
+    color *= warm * moodBalance * mix(vec3(1.0), vec3(0.97, 1.0, 1.04), cover)
+            * mix(vec3(1.0), vec3(0.985, 1.0, 1.03), snowLight);
     float l = luminance(color);
     float saturation = SATURATION * (1.0 - 0.12 * cover - 0.13 * stormDarkness() - 0.12 * white)
-            * (1.0 + 0.06 * washed + 0.08 * shower);
+            * (1.0 + 0.06 * washed + 0.08 * shower) * (1.0 + moodSaturation * (1.0 - cover));
 #ifdef DIM_OVERWORLD
     // Sunrise and sunset are the most colourful moments of the day.
     saturation *= 1.0 + 0.12 * twilightAmount(sunElevation()) * (1.0 - cover);

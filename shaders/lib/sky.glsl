@@ -24,6 +24,19 @@ vec3 ambientLightColor() {
     return texelFetch(colortex7, PIXEL_AMBIENT_COLOR, 0).rgb;
 }
 
+// Glare of a low sun (golden white): as bright as the sky right by the sun, which exposure keeps in view, where the
+// disc's own light fades out at the horizon. Feeds its halo, the rays through the clouds and the glitter path on the
+// water; from about 2 degrees below the horizon to 20 above.
+vec3 lowSunGlare() {
+    vec3 sunDir = sunDirection();
+    float low = smoothstep(-0.03, 0.01, sunDir.y) * (1.0 - smoothstep(0.15, 0.35, sunDir.y)) * discClarity();
+    if (low <= 0.0) {
+        return vec3(0.0);
+    }
+    vec3 nearSun = sampleSkyLut(normalize(vec3(sunDir.x, max(sunDir.y, 0.03), sunDir.z)), sunDir);
+    return vec3(luminance(nearSun)) * vec3(1.2, 0.98, 0.7) * low;
+}
+
 // Colour of the sun disc itself (sun illuminance through the air on the way to the eye).
 vec3 sunDiscColor() {
     return texelFetch(colortex7, PIXEL_SUN_COLOR, 0).rgb;

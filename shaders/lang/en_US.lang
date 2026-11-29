@@ -61,6 +61,8 @@ option.LIGHT_SHAFTS.comment=Rays of light through gaps when looking towards the 
 option.LIGHT_SHAFT_STRENGTH=Light Shaft Strength
 option.FOG_DENSITY=Fog Density
 option.FOG_DENSITY.comment=Distance haze, rain fog and morning mist.
+option.SUNSET_VIVIDNESS=Sunset Colours
+option.SUNSET_VIVIDNESS.comment=How vivid sunrises and sunsets are. 0 = natural, 1 = rich tropical colours: hot orange at the sun, pink, violet and a deep teal-blue sky. Strongest over warm land and the sea, calmer in cold lands.
 option.VALLEY_MIST=Morning Mist
 option.VALLEY_MIST.comment=Low mist in valleys and a haze over the land at sunrise.
 option.LOW_HAZE=Ground Mist

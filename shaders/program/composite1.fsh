@@ -79,7 +79,11 @@ void main() {
 #ifdef BLOOM
     // Underground lights glow into the dark air around them.
     float underground = 1.0 - smoothstep(0.0, 0.6, float(eyeBrightnessSmooth.y) / 240.0);
-    float amount = (0.025 + rainStrength * 0.03 + float(isEyeInWater == 1) * 0.08 + underground * 0.035) * BLOOM_STRENGTH;
+    // In the dark (night, a lamp-lit room, a cave) flames, lanterns and windows glow a little into the air around
+    // them, as they do to an eye adapted to the dark.
+    float dark = smoothstep(1.5, 2.3, sceneExposure());
+    float amount = (0.025 + rainStrength * 0.03 + float(isEyeInWater == 1) * 0.08 + underground * 0.035 + dark * 0.02)
+            * BLOOM_STRENGTH;
     color = mix(color, bloom(texcoord), amount);
 #endif
     color *= sceneExposure();

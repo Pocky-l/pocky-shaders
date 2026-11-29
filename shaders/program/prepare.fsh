@@ -47,6 +47,13 @@ void main() {
             // The low morning sun lights the land with a touch of rose (same luminance).
             vec3 rose = vec3(1.08, 0.9, 0.98);
             sun *= mix(vec3(1.0), rose / luminance(rose), morning() * twilightAmount(sunDir.y) * 0.6);
+            // The biome's sunlight (same brightness): golden over hot, dry land, a cooler white over cold land, a
+            // little green through the humid air of swamps.
+            vec3 golden = vec3(1.045, 1.0, 0.9);
+            vec3 crisp = vec3(0.975, 1.0, 1.05);
+            vec3 murky = vec3(0.98, 1.0, 0.92);
+            sun *= mix(vec3(1.0), golden / luminance(golden), biomeHot) * mix(vec3(1.0), crisp / luminance(crisp), biomeCold)
+                    * mix(vec3(1.0), murky / luminance(murky), biomeSwamp);
             vec3 moon = MOON_ILLUMINANCE * moonPhaseLight() * MOON_TINT * directTransmittance(-sunDir.y)
                     * aboveHorizon(-sunDir.y);
             value = (sun + moon) * (1.0 - overcast() * 0.88) * (1.0 - thunderStrength * 0.9);
@@ -55,6 +62,11 @@ void main() {
             // the ground bounces back up are both close to white): shadows would turn cyan.
             vec3 sky = ambientIrradiance(sunDir);
             sky = mix(vec3(luminance(sky)), sky, 0.5);
+            // Light bounced and filtered by the land around: green under the jungle's leaves, rose under the
+            // cherry trees' blossom, a faint lilac over mushroom fields (same brightness).
+            vec3 bounce = mix(vec3(1.0), vec3(0.94, 1.05, 0.9), biomeJungle) * mix(vec3(1.0), vec3(1.05, 0.97, 1.0), biomeCherry)
+                    * mix(vec3(1.0), vec3(1.03, 0.97, 1.04), biomeMushroom);
+            sky *= bounce / luminance(bounce);
             // Rainy nights keep a little more light (only at night: by day the overcast deck sets the level).
             float night = smoothstep(0.05, -0.1, sunDir.y);
             value = max(sky, vec3(0.05, 0.06, 0.08) * (1.0 + rainStrength * 0.6 * night));
