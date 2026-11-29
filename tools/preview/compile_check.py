@@ -71,10 +71,13 @@ VARIANTS = [
      'COLORED_SHADOWS': False, 'WATER_REFRACTION': False, 'VALLEY_MIST': False, 'HANDHELD_LIGHT': False,
      'FOLIAGE_TRANSLUCENCY': False, 'WATER_CAUSTICS': False, 'WATER_FOAM': False,
      'FAR_HAZE': '0.0', 'LOW_HAZE': '0.0', 'MOD_WEATHER': False, 'RAINBOWS': False, 'SNOW_SPARKLE': False,
-     'WEATHER_GRADING': False},
+     'WEATHER_GRADING': False, 'HEAT_SHIMMER': False, 'MOTES': '0.0',
+     'AIR_HAZE': '0.0', 'NIGHT_SKY': False, 'END_SKY': False},
     {'CLOUDS': '1', 'WATER_REFLECTIONS': '1', 'DISTANT_HORIZONS': True},
     {'DEBUG_VIEW': '1', 'DISTANT_HORIZONS': True},
     {'DEBUG_VIEW': '1'},
+    # Bloom is off by default.
+    {'BLOOM': True},
     # The haze options are off by default.
     {'VALLEY_MIST': True, 'LOW_HAZE': '1.0', 'FAR_HAZE': '1.0'},
 ]

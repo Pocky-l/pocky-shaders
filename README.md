@@ -22,11 +22,12 @@
 
 - ☀️ **Natural light** - a physically based sky, a warm low sun, soft coloured shadows with crisp pixel edges, and
   colours close to vanilla at noon instead of a repainted world.
-- 🌅 **Juicy sunrises and sunsets** on both sides of the sky, a pink dawn, a dark moonlit night.
+- 🌅 **Juicy sunrises and sunsets** on both sides of the sky, a pink dawn, and a starry night with the Milky Way and
+  now and then a shooting star.
 - ☁️ **Vanilla-shaped clouds with volume** - the game's own cloud pattern as lit 3D cubes that cast shadows; size and
   height adjustable.
-- 🌊 **Living water** - refraction, reflections of the world and sky, sun glitter, caustics, shore foam, foaming
-  waterfalls, lamp light glowing in the water, a darker sea far from the shore; under water, columns of sunlight and
+- 🌊 **Living water** - refraction, reflections of the world and sky, sun glitter, caustics, foaming waterfalls,
+  lamp light glowing in the water, a darker sea far from the shore; under water, columns of sunlight and
   caustics dancing over the bottom.
 - 🌾 **Waving grass and leaves** with light shining through them - also the leaves, flowers, saplings and crops of
   other mods, which join through the game's block tags.
@@ -35,7 +36,9 @@
 - 🧱 **Real materials** - every block takes the light by the relief of its own texture; metals shine and mirror the
   sky in their own colour, polished stone and glazed blocks reflect the world, dirt and sand stay matte.
 - 🔥 **Warm block light** - flickering torches, glowing lava that looks hot, caves that follow the game's Brightness
-  setting; a hazy Nether and a lit End close to vanilla's.
+  setting; a hazy Nether and an End sky with slowly drifting nebulae.
+- ✨ **Small details** - dust glinting in sunbeams, embers rising in the Nether, a soft air haze over far hills,
+  heat shimmer over deserts at midday.
 - 🔭 **[Distant Horizons](https://www.curseforge.com/minecraft/mc-mods/distant-horizons) support** - distant land and water shaded like the near world, with shadows.
 - 🎚️ **Four quality presets** - Low, Medium, High, Ultra on the Profile button, and every effect on its own switch in
   the shader pack settings.

@@ -40,6 +40,8 @@ const float shadowIntervalSize = 16.0;
 #define WIND_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define FOLIAGE_TRANSLUCENCY
 #define WET_SURFACES
+// Motes in the air: dust catching the sunlight, specks under water, embers in the Nether, dust in the End.
+#define MOTES 1.0 // [0.0 0.5 1.0 1.5 2.0]
 
 // Weather
 // With Petrichor, Hoarfrost and Rustling Leaves installed the pack shows their weather: rain types, sun showers, wetness,
@@ -73,14 +75,23 @@ const float shadowIntervalSize = 16.0;
 #define FOG_DENSITY 1.0 // [0.0 0.25 0.5 0.75 1.0 1.5 2.0]
 // How vivid sunrises and sunsets are: 0 = natural, 1 = rich tropical colours (strongest over warm land and the sea).
 #define SUNSET_VIVIDNESS 1.0 // [0.0 0.25 0.5 0.75 1.0 1.25 1.5]
+// Night sky: many small stars in many shades, the Milky Way, now and then a shooting star.
+#define NIGHT_SKY
+// The End's sky: slow violet and teal nebulae and stars over the game's End sky.
+#define END_SKY
 // Haze is off by default (the owner's choice); these bring back the morning mist and dawn haze, the distant veil and
 // the banks of mist over low land.
 //#define VALLEY_MIST
 #define FAR_HAZE 0.0 // [0.0 0.5 1.0 1.5 2.0]
+// Air perspective: far hills and forests fade softly into the colour of the sky (none within about 32 blocks).
+#define AIR_HAZE 1.0 // [0.0 0.5 0.75 1.0 1.5 2.0]
+// Hot air shimmers over far land in deserts, badlands and savannas at midday, and in the Nether.
+#define HEAT_SHIMMER
 #define LOW_HAZE 0.0 // [0.0 0.5 0.75 1.0 1.5 2.0]
 
 // Post processing
-#define BLOOM
+// Off by default.
+//#define BLOOM
 #define BLOOM_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0]
 #define LENS_FLARE
 #define LENS_FLARE_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.5 2.0]
@@ -144,6 +155,12 @@ const float shadowIntervalSize = 16.0;
 #endif
 #ifdef WEATHER_GRADING
 #endif
+#ifdef HEAT_SHIMMER
+#endif
+#ifdef NIGHT_SKY
+#endif
+#ifdef END_SKY
+#endif
 
 const float sunPathRotation = -20.0; // [-40.0 -30.0 -20.0 -10.0 0.0 10.0 20.0 30.0 40.0]
 
@@ -158,6 +175,8 @@ const float sunPathRotation = -20.0; // [-40.0 -30.0 -20.0 -10.0 0.0 10.0 20.0 3
     #define SS_SHADOW_STEPS 10
     #define SS_SHADOW_GROWTH 1.73
     #define MIST_STEPS 5
+    #define MOTE_STEPS 12
+    #define MOTE_RANGE 16.0
 #elif QUALITY == 1
     #define VOLUMETRIC_STEPS 12
     #define SHADOW_SAMPLES 8
@@ -169,6 +188,8 @@ const float sunPathRotation = -20.0; // [-40.0 -30.0 -20.0 -10.0 0.0 10.0 20.0 3
     #define SS_SHADOW_STEPS 14
     #define SS_SHADOW_GROWTH 1.43
     #define MIST_STEPS 6
+    #define MOTE_STEPS 20
+    #define MOTE_RANGE 24.0
 #elif QUALITY == 2
     #define VOLUMETRIC_STEPS 16
     #define SHADOW_SAMPLES 12
@@ -180,6 +201,8 @@ const float sunPathRotation = -20.0; // [-40.0 -30.0 -20.0 -10.0 0.0 10.0 20.0 3
     #define SS_SHADOW_STEPS 20
     #define SS_SHADOW_GROWTH 1.25
     #define MIST_STEPS 8
+    #define MOTE_STEPS 24
+    #define MOTE_RANGE 24.0
 #else
     #define VOLUMETRIC_STEPS 20
     #define SHADOW_SAMPLES 16
@@ -191,4 +214,6 @@ const float sunPathRotation = -20.0; // [-40.0 -30.0 -20.0 -10.0 0.0 10.0 20.0 3
     #define SS_SHADOW_STEPS 24
     #define SS_SHADOW_GROWTH 1.19
     #define MIST_STEPS 10
+    #define MOTE_STEPS 30
+    #define MOTE_RANGE 28.0
 #endif

@@ -1,4 +1,4 @@
-// Depth goes to shadowtex0/1 automatically; shadowcolor0 keeps the tint of light through translucent blocks.
+// Depth goes to shadowtex0/1 automatically; shadowcolor0 keeps the tint of light through translucent blocks,.
 
 #include "/lib/common.glsl"
 

@@ -39,7 +39,8 @@ PROGRAMS = {
     # Volumetric light (sunbeams in the air, light columns under water), then water/fog, then bloom + tonemap.
     'composite': (FULLSCREEN, 'volumetrics.fsh', [], True),
     'composite1': (FULLSCREEN, 'composite.fsh', [], False),
-    'composite2': (FULLSCREEN, 'composite1.fsh', [], False),
+    'composite2': (FULLSCREEN, 'bloom_tiles.fsh', [], False),
+    'composite3': (FULLSCREEN, 'composite1.fsh', [], False),
     'final': (FULLSCREEN, 'final.fsh', [], False),
     'dh_terrain': ('dh_terrain.vsh', 'dh_terrain.fsh', [], False),
     'dh_water': ('dh_terrain.vsh', 'dh_terrain.fsh', ['PROG_DH_WATER'], False),

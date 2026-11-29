@@ -1,4 +1,5 @@
-// Bloom from the mip chain of colortex5, exposure that follows day, night and caves, lens flare, then tonemapping.
+// Bloom from the bloom tiles (bloom_tiles.fsh), exposure that follows day, night and caves,
+// lens flare, then tonemapping.
 
 #include "/lib/common.glsl"
 #include "/lib/atmosphere.glsl"
@@ -8,11 +9,10 @@ uniform sampler2D colortex7;
 #include "/lib/sky.glsl"
 #endif
 #include "/lib/exposure.glsl"
-
-const bool colortex5MipmapEnabled = true;
+#include "/lib/bloomtiles.glsl"
 
 uniform sampler2D colortex0;
-uniform sampler2D colortex5;
+uniform sampler2D colortex12;
 #if defined LENS_FLARE && defined DIM_OVERWORLD
 #include "/lib/sun_view.glsl"
 #endif
@@ -22,19 +22,42 @@ in vec2 texcoord;
 /* RENDERTARGETS: 0 */
 layout(location = 0) out vec4 outColor;
 
+// Smooth (cubic B-spline) lookup of colortex12 at a position in pixels, from four bilinear lookups: a small tile
+// enlarged this way stays round and soft instead of showing its pixels as squares.
+vec4 tilesCubic(vec2 pos) {
+    vec2 texel = 1.0 / vec2(viewWidth, viewHeight);
+    pos -= 0.5;
+    vec2 i = floor(pos);
+    vec2 f = pos - i;
+    vec2 f2 = f * f;
+    vec2 f3 = f2 * f;
+    vec2 w0 = (-f3 + 3.0 * f2 - 3.0 * f + 1.0) / 6.0;
+    vec2 w1 = (3.0 * f3 - 6.0 * f2 + 4.0) / 6.0;
+    vec2 w2 = (-3.0 * f3 + 3.0 * f2 + 3.0 * f + 1.0) / 6.0;
+    vec2 w3 = f3 / 6.0;
+    vec2 g0 = w0 + w1;
+    vec2 g1 = w2 + w3;
+    vec2 h0 = (i - 0.5 + w1 / g0) * texel;
+    vec2 h1 = (i + 1.5 + w3 / g1) * texel;
+    return g0.y * (g0.x * texture(colortex12, h0) + g1.x * texture(colortex12, vec2(h1.x, h0.y)))
+            + g1.y * (g0.x * texture(colortex12, vec2(h0.x, h1.y)) + g1.x * texture(colortex12, h1));
+}
+
+// Tile n at a screen position, kept two pixels inside the tile (the gap around it is empty).
+vec4 bloomTile(int n, vec2 uv) {
+    vec2 origin = tileOrigin(n);
+    vec2 pos = origin + uv * vec2(viewWidth, viewHeight) * tileScale(n);
+    return tilesCubic(clamp(pos, origin + 2.0, origin + tileSize(n) - 2.0));
+}
+
+// The bloom of the scene, a wide soft glow from all six tiles.
 vec3 bloom(vec2 uv) {
-    vec2 px = 1.0 / vec2(viewWidth, viewHeight);
     vec3 sum = vec3(0.0);
     float weight = 0.0;
-    for (int lod = 2; lod <= 7; lod++) {
-        float scale = exp2(float(lod));
-        vec2 o = px * scale * 0.75;
-        vec3 s = textureLod(colortex5, uv + vec2(o.x, o.y), float(lod)).rgb
-               + textureLod(colortex5, uv + vec2(-o.x, o.y), float(lod)).rgb
-               + textureLod(colortex5, uv + vec2(o.x, -o.y), float(lod)).rgb
-               + textureLod(colortex5, uv + vec2(-o.x, -o.y), float(lod)).rgb;
-        float w = 1.0 / (1.0 + float(lod - 2) * 0.35);
-        sum += s * 0.25 * w;
+    for (int n = 0; n < BLOOM_TILES; n++) {
+        vec4 s = bloomTile(n, uv);
+        float w = 1.0 / (1.0 + float(n) * 0.35);
+        sum += s.rgb * w;
         weight += w;
     }
     return sum / weight;

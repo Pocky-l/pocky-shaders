@@ -102,12 +102,6 @@ float waterCaustics(vec2 worldXZ) {
     return waterCausticsAt(worldXZ, frameTimeCounter * 0.5);
 }
 
-// Broken streaks of foam on very shallow water (0..1).
-float waterFoam(vec2 worldXZ) {
-    float t = frameTimeCounter * 0.3;
-    float n = valueNoise(worldXZ * 1.6 + vec2(t, -t * 0.7)) * 0.65 + valueNoise(worldXZ * 4.1 - vec2(t * 1.3, t)) * 0.35;
-    return smoothstep(0.52, 0.72, n);
-}
 
 // Whitecaps: foam breaking on the highest crests of storm waves (0..1). Soft streaks a few blocks long that drift with
 // the swell - sharp one-block flecks all over the sea read as noise, not foam.

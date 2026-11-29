@@ -223,6 +223,20 @@ vec3 applyFog(vec3 color, vec3 playerPos, float renderDistance) {
     float aerial = 0.3 * FAR_HAZE * smoothstep(far, far * 6.0, dist) * (1.0 - smoothstep(0.0, 0.6, playerPos.y / max(dist, 1.0)));
     amount = 1.0 - (1.0 - amount) * (1.0 - aerial);
 
+    // Air perspective (AIR_HAZE): the air between the eye and far land takes on the colour of the sky, a little more
+    // with every block past the first thirty, so hills behind hills step back in paler layers and the land meets
+    // the sky softly at the horizon. Nothing lies around the player. Thinner higher up (mountain tops stand clear),
+    // gone in rain (rain fog takes over), indoors and in caves. Capped: a veil, never a wall.
+    float airHaze = 0.0;
+    if (AIR_HAZE > 0.0) {
+        float path = max(dist - 32.0, 0.0);
+        // A little more in the long, low light of morning and evening, which shows the air.
+        float lowSun = 1.0 + 0.5 * twilightAmount(sunDir.y);
+        airHaze = (1.0 - exp(-path * 0.0012 * AIR_HAZE * lowSun * clamp(heightTerm, 0.05, 2.5)))
+                * (1.0 - rainStrength) * smoothstep(0.05, 0.6, eyeSky) * min(FOG_DENSITY, 1.0);
+        airHaze = min(airHaze, 0.55);
+    }
+
     // Dawn haze: for about an hour around sunrise a soft haze lies over the whole world - thicker in the low land, but
     // reaching up over the hills too - and glows gold towards the rising sun (see the colour below).
     float dawnAmount = 0.0;
@@ -250,6 +264,18 @@ vec3 applyFog(vec3 color, vec3 playerPos, float renderDistance) {
         hazeLight = mix(vec3(luminance(hazeLight)), hazeLight, 0.5);
         vec3 hazeCol = fogCol + hazeLight * miePhase(mu, 0.6) * 0.025 * (1.0 - rainStrength);
         color = mix(color, hazeCol, hazeAmount * (1.0 - saturate(amount)));
+    }
+    if (airHaze > 0.0) {
+        // By day the far air is a touch bluer than the horizon; towards the sun it gathers a soft glow of scattered
+        // light, half neutral and kept below the sky beside the sun (a gold veil turned the land lemon yellow).
+        float day = smoothstep(0.0, 0.3, sunDir.y) * (1.0 - twilightAmount(sunDir.y));
+        vec3 airCol = mix(fogCol, fogCol * vec3(0.9, 0.97, 1.1), 0.5 * day);
+        vec3 scatter = directLightColor();
+        scatter = mix(vec3(luminance(scatter)), scatter, 0.5);
+        airCol += scatter * miePhase(dot(dir, sunDir), 0.65) * 0.012;
+        float airLum = luminance(airCol);
+        airCol *= min(1.0, luminance(fogCol) * 1.35 / max(airLum, 1e-5));
+        color = mix(color, airCol, airHaze * (1.0 - saturate(amount)));
     }
     if (dawnAmount > 0.0) {
         // Soft peach and rose, glowing a little towards the sun - a bright, saturated glow turned the whole land

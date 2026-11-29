@@ -11,6 +11,7 @@ uniform sampler2D colortex7;
 #define CLOUD_LOOKUP
 #include "/lib/clouds.glsl"
 #endif
+#include "/lib/nightsky.glsl"
 
 uniform sampler2D colortex0;
 uniform sampler2D colortex1;
@@ -177,6 +178,9 @@ void main() {
         // Atmosphere behind the vanilla sun, moon and stars (drawn additively into colortex0).
         color = sampleSkyLut(dir, sunDir);
         color += rainbowRadiance(dir, sunDir, color) + sunGlow(dir, sunDir) + scene.rgb * (1.0 - overcast());
+#ifdef NIGHT_SKY
+        color += nightSky(dir, sunDir, 2.0 / (gbufferProjection[1][1] * viewHeight));
+#endif
     }
 
 #if CLOUDS > 0
@@ -191,6 +195,11 @@ void main() {
         outCloudTransmittance = vec4(clouds.a);
     }
 #endif
+#endif
+#if defined DIM_END && defined END_SKY
+    if (sky) {
+        color += endSky(normalize(mat3(gbufferModelViewInverse) * viewPos), 2.0 / (gbufferProjection[1][1] * viewHeight));
+    }
 #endif
     outColor = vec4(finiteColor(color), 1.0);
 }

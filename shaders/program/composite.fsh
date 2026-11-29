@@ -14,6 +14,7 @@ uniform sampler2D colortex7;
 #include "/lib/lighting.glsl"
 #include "/lib/fog.glsl"
 #include "/lib/water.glsl"
+#include "/lib/motes.glsl"
 
 uniform sampler2D colortex0;
 uniform sampler2D colortex1;
@@ -331,6 +332,25 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
     waterDist = max(waterDist, minDepth);
 #endif
 
+#ifdef DIM_OVERWORLD
+    // Under water sunlight is spread by the waves and by the water itself: it reaches the walls of a pool or a bank
+    // almost as well as the floor. Lit as in the open air, the shaded wall showed through the surface as a dark blue
+    // band along the shore, like a second, deeper layer of water. The direct share of each submerged surface's light
+    // is redone as diffuse light (by how much it faces up, not where the sun is), which lifts the walls turned away from
+    // the sun and leaves the sunlit floor almost as it was. Per surface, so no seams. By the facing only: the shadow
+    // map in it is far coarser than the pixel shadows and laid pale, blocky patches over the shadows under water.
+    if (isEyeInWater == 0 && !floorIsSky && faceNormal.y > 0.5 && !puddle && waterDist < 16.0) {
+        vec3 bottomNormal = mat3(gbufferModelViewInverse) * decodeNormal(texture(colortex1, refractUv).xy);
+        vec3 l = lightDirection();
+        float sunNow = saturate(dot(bottomNormal, l));
+        float sunSpread = mix(sunNow, (0.45 + 0.55 * bottomNormal.y) * saturate(l.y * 1.5), 0.75);
+        float ambient = luminance(ambientLightColor());
+        float direct = luminance(directLightColor());
+        float ratio = (ambient + direct * sunSpread) / max(ambient + direct * sunNow, 1e-4);
+        below *= clamp(ratio, 0.6, 3.0);
+    }
+#endif
+
 #if defined WATER_CAUSTICS && defined DIM_OVERWORLD
     // Sunlight focused by the waves draws moving bright veins on a shallow, sunlit bottom.
     if (isEyeInWater == 0 && !floorIsSky && !puddle) {
@@ -559,22 +579,20 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
     }
 
 #ifdef WATER_FOAM
-    // A thin line of broken foam where the water runs out on a shore (a few tenths of a block deep; puddle films and
-    // ordinary one-block-deep streams stay clear), whitecaps on deep open water in a storm.
+    // Whitecaps on deep open water in a storm. (A line of foam where the water was a few tenths of a block deep is gone:
+    // in the game that depth hardly exists, it came from looking at a wall just under the surface, so the foam slid
+    // and flickered with the view.)
     if (isEyeInWater == 0 && worldNormal.y > 0.5 && !puddle) {
-        float amount = smoothstep(0.12, 0.25, depthBelow) * (1.0 - smoothstep(0.35, 0.6, depthBelow))
-                * (1.0 - smoothstep(32.0, 64.0, surfaceDist));
         float whitecaps = waterWhitecaps((surfacePlayer + cameraPosition).xz) * 0.45 * smoothstep(2.0, 6.0, depthBelow)
                 * (1.0 - smoothstep(96.0, 240.0, surfaceDist));
-        if (amount > 0.0 || whitecaps > 0.0) {
+        if (whitecaps > 0.0) {
 #ifdef DIM_OVERWORLD
             vec3 foamLight = (ambientLightColor() + directLightColor() * saturate(lightDirection().y)) / PI * sky;
 #else
             vec3 foamLight = vec3(0.05);
 #endif
             foamLight = vanillaLightResponse(foamLight);
-            float foam = max(waterFoam((surfacePlayer + cameraPosition).xz) * amount * 0.25, whitecaps);
-            result = mix(result, foamLight * 0.8, foam);
+            result = mix(result, foamLight * 0.8, whitecaps);
         }
     }
 #endif
@@ -632,6 +650,42 @@ vec3 lightShafts(vec2 uv, float noise) {
 #endif
 }
 
+#ifdef HEAT_SHIMMER
+// Hot air over far land: the view wavers by about a pixel in thin rows that rise slowly, as over a road in summer.
+// In the overworld only over hot, dry land at midday and only near the horizon, where the view grazes the ground
+// (a mirage, not a wobbling sky); in the Nether over everything past about 20 blocks. Smooth waves, no noise.
+vec2 heatShimmer(vec2 uv, float depth) {
+#ifdef DIM_OVERWORLD
+    float heat = biomeHot * outdoorShare() * (1.0 - rainStrength) * smoothstep(0.25, 0.6, sunDirection().y);
+#elif defined DIM_NETHER
+    float heat = 0.6;
+#else
+    float heat = 0.0;
+#endif
+    if (heat <= 0.0) {
+        return vec2(0.0);
+    }
+    vec3 view = screenToView(vec3(uv, depth));
+    float dist = depth >= 1.0 ? 1000.0 : length(view);
+#ifdef DIM_OVERWORLD
+    vec3 dir = mat3(gbufferModelViewInverse) * normalize(view);
+    float band = smoothstep(0.16, 0.02, abs(dir.y + 0.03));
+    float start = 28.0;
+#else
+    float band = 1.0;
+    float start = 20.0;
+#endif
+    float w = heat * band * smoothstep(start, start * 3.0, dist);
+    if (w <= 0.0) {
+        return vec2(0.0);
+    }
+    float t = frameTimeCounter;
+    float phase = uv.y * 170.0 - t * 3.2 + sin(uv.x * 23.0 + t * 0.9) * 1.8 + sin(uv.x * 57.0 - t * 1.7) * 0.7;
+    // About 1.5 pixels at 1080p, the same share of the screen at any resolution.
+    return vec2(sin(phase) * viewHeight / viewWidth, 0.35 * cos(phase * 0.6 + uv.x * 31.0)) * 0.0011 * w;
+}
+#endif
+
 void main() {
     vec2 sceneUv = texcoord;
     float sceneDepth = texture(depthtex0, texcoord).r;
@@ -647,6 +701,19 @@ void main() {
         sceneUv = clamp(sceneUv, vec2(0.001), vec2(0.999));
         if (texture(depthtex0, sceneUv).r < 0.56) {
             sceneUv = texcoord;
+        }
+    }
+#endif
+#ifdef HEAT_SHIMMER
+    if (isEyeInWater == 0 && !hand) {
+        vec2 shimmer = heatShimmer(texcoord, sceneDepth);
+        if (shimmer != vec2(0.0)) {
+            // Only far pixels are pulled in: near blocks and the hand never smear into the wavering distance.
+            vec2 shimmerUv = clamp(texcoord + shimmer, vec2(0.001), vec2(0.999));
+            float shimmerDepth = texture(depthtex0, shimmerUv).r;
+            if (shimmerDepth >= 1.0 || length(screenToView(vec3(shimmerUv, shimmerDepth))) > 20.0) {
+                sceneUv = shimmerUv;
+            }
         }
     }
 #endif
@@ -745,6 +812,10 @@ void main() {
         color += volumetricLight(texcoord);
     }
 #endif
+    // Motes in the air in front of the surface: dust, specks in the water, embers.
+    if (!hand && isEyeInWater <= 1) {
+        color += ambientMotes(playerPos / max(dist, 1e-4), sky ? 1e4 : dist);
+    }
     color = color * (1.0 - particles.a) + particles.rgb;
     color += lightShafts(texcoord, noise);
 
