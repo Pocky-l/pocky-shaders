@@ -1,143 +1,61 @@
-# Pocky Shaders
+<!-- CurseForge description of Pocky Shaders. HTML: paste it in the editor's HTML (source) mode, not Markdown mode.
+     No "More mods by Pocky" on this page: the more-mods:off marker keeps sync_mod_links.py from adding it. -->
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/showcase/title.jpg" width="834" alt="Pocky Shaders: a pink sunset over a river, the square sun half set behind the forest"></p>
 
-**A cosy, natural shader pack for Iris** - soft shadows, living water and foliage, juicy sunrises and weather you can feel, while the game still looks like Minecraft. Shows the weather of my rain, snow and leaves mods.
+<p style="text-align:center"><a href="https://www.curseforge.com/minecraft/shaders/pocky-shaders/files"><img src="https://img.shields.io/badge/Minecraft-1.20.1%20to%2026.3-62B47A?style=for-the-badge" alt="Minecraft 1.20.1 to 26.3"></a> <a href="https://www.curseforge.com/minecraft/mc-mods/irisshaders"><img src="https://img.shields.io/badge/Iris%20%7C%20Oculus-required-6c5ce7?style=for-the-badge" alt="Iris or Oculus"></a> <a href="https://discord.gg/mGkPKccJEf"><img src="https://raw.githubusercontent.com/Pocky-l/handson-delight/main/docs/badges/discord.png" width="242" height="28" alt="Discord: Pocky's Kitchen"></a> <a href="https://github.com/Pocky-l/pocky-shaders"><img src="https://img.shields.io/badge/Source-GitHub-24292f?style=for-the-badge&amp;logo=github" alt="GitHub"></a></p>
 
-![A lake village at noon: clear water and reflections](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/lake.jpg)
+<p style="text-align:center"><em>Soft light and living water, while the game still looks like Minecraft.</em></p>
 
-📦 **Requires** [Iris](https://www.curseforge.com/minecraft/mc-mods/irisshaders) (with [Sodium](https://www.curseforge.com/minecraft/mc-mods/sodium)) or [Oculus](https://www.curseforge.com/minecraft/mc-mods/oculus) · Minecraft 1.20.1 - 26.3 · put the zip into `shaderpacks`
+<p style="text-align:center"><strong>A shader pack for Iris that keeps the colours of vanilla and adds what the game is missing: soft shadows from a warm sun, water that mirrors the sky, grass and leaves swaying in the wind, and sunrises and sunsets that colour the whole sky. One zip runs on every Minecraft version from 1.20.1 to 26.3.</strong></p>
 
-## ✨ Features
+<p style="text-align:center"><span style="color:#e8836a"><strong>Close to vanilla</strong></span> at noon &nbsp;&middot;&nbsp; <span style="color:#e8836a"><strong>Four quality presets</strong></span>, Low to Ultra &nbsp;&middot;&nbsp; <span style="color:#e8836a"><strong>Every effect</strong></span> on its own switch</p>
 
-- ☀️ **Natural light** - a physically based sky, a warm low sun, soft coloured shadows with crisp pixel edges, and
-  colours close to vanilla at noon instead of a repainted world.
-- 🌅 **Juicy sunrises and sunsets** on both sides of the sky, a pink dawn, and a starry night with the Milky Way and
-  now and then a shooting star.
-- ☁️ **Vanilla-shaped clouds with volume** - the game's own cloud pattern as lit 3D cubes that cast shadows; size and
-  height adjustable.
-- 🌊 **Living water** - refraction, reflections of the world and sky, sun glitter, caustics, foaming waterfalls,
-  lamp light glowing in the water, a darker sea far from the shore; under water, columns of sunlight and
-  caustics dancing over the bottom.
-- 🌾 **Waving grass and leaves** with light shining through them - also the leaves, flowers, saplings and crops of
-  other mods, which join through the game's block tags.
-- ⛈️ **Weather you can feel** - a grey overcast in rain, dark thunderstorms with lightning lighting the clouds, wet
-  ground with puddle patches, rainbows after rain.
-- 🧱 **Real materials** - every block takes the light by the relief of its own texture; metals shine and mirror the
-  sky in their own colour, polished stone and glazed blocks reflect the world, dirt and sand stay matte.
-- 🔥 **Warm block light** - flickering torches, glowing lava that looks hot, caves that follow the game's Brightness
-  setting; a hazy Nether and an End sky with slowly drifting nebulae.
-- ✨ **Small details** - dust glinting in sunbeams, embers rising in the Nether, a soft air haze over far hills,
-  heat shimmer over deserts at midday.
-- 🔭 **[Distant Horizons](https://www.curseforge.com/minecraft/mc-mods/distant-horizons) support** - distant land and water shaded like the near world, with shadows.
-- 🎚️ **Four quality presets** - Low, Medium, High, Ultra on the Profile button, and every effect on its own switch in
-  the shader pack settings.
+<hr>
 
-## 💞 Looks best with my visual mods
+<h2 style="text-align:center"><span style="color:#e8836a">Sunset</span></h2>
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/showcase/sunset.gif" width="640" alt="Time-lapse of a sunset over a plains village by a river: the sky and the clouds turn gold, pink and violet"></p>
+<p style="text-align:center"><em>As the square sun goes down, the whole sky and every cloud turn gold, then pink and violet, and the river takes the colours of the sky.<br>The Sunset Colours slider goes from this coastal look down to a quiet, natural one.</em></p>
 
-The mods hand their weather to the pack themselves while it is on - no extra mod needed (their Minecraft 1.21.1 versions; elsewhere the pack shows vanilla weather). Shader pack authors can read it too: [the data format](https://github.com/Pocky-l/pocky-shaders/blob/main/docs/shader-data.md).
+<h2 style="text-align:center"><span style="color:#e8836a">Sunrise</span></h2>
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/showcase/sunrise.gif" width="640" alt="Time-lapse of a sunrise over the same village: stars fade, the sky goes pink, then morning light"></p>
+<p style="text-align:center"><em>Dawn starts pink on both sides of the sky. The stars fade, the hills come out of the dark,<br>and the morning light stays soft and warm until the sun is high.</em></p>
 
-[![Petrichor: Rain & Storms](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/petrichor.png)](https://www.curseforge.com/minecraft/mc-mods/petrichor-rain-storms) ✅ **[Petrichor: Rain & Storms](https://www.curseforge.com/minecraft/mc-mods/petrichor-rain-storms)** (1.7.0 or newer) - drizzles, downpours and storms set the sky, light and fog; sun showers, rainbows and wet ground follow its rain; puddles stay still with pixel rain rings; its lightning lights the clouds.
+<h2 style="text-align:center"><span style="color:#e8836a">Water</span></h2>
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/showcase/water.gif" width="640" alt="A warm ocean in the morning: small waves, reflected clouds and a trail of sun glitter"></p>
+<p style="text-align:center"><em>Water mirrors the sky and the shore, the low sun leaves a trail of glitter, and the sea gets deeper in colour away from the coast.<br>Lamps near the water glow in it, and running water foams on its way down.</em></p>
 
-[![Hoarfrost: Snow & Blizzards](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/hoarfrost.png)](https://www.curseforge.com/minecraft/mc-mods/hoarfrost-snow-blizzards) ✅ **[Hoarfrost: Snow & Blizzards](https://www.curseforge.com/minecraft/mc-mods/hoarfrost-snow-blizzards)** (1.4.0 or newer) - blizzards stay bright, not dark: the haze closes in with the storm's visibility and gusts, and the flakes and snow cover take on the pack's light.
+<h2 style="text-align:center"><span style="color:#e8836a">Under water</span></h2>
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/showcase/underwater.gif" width="640" alt="Under a warm ocean: columns of sunlight reach down to a reef"></p>
+<p style="text-align:center"><em>Columns of sunlight reach down through deep blue water, and caustics play over the sand and the reefs.</em></p>
 
-[![Rustling Leaves](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/rustling_leaves.png)](https://www.curseforge.com/minecraft/mc-mods/rustling-leaves) ✅ **[Rustling Leaves](https://www.curseforge.com/minecraft/mc-mods/rustling-leaves)** (2.6.0 or newer) - grass and crowns sway with the same gust waves that blow the leaves; leaves and litter are shaded like the blocks around them.
+<h2 style="text-align:center"><span style="color:#e8836a">Grass and leaves</span></h2>
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/showcase/foliage.gif" width="640" alt="A cherry grove in the afternoon: grass, flowers and blossoms sway, petals fall"></p>
+<p style="text-align:center"><em>Grass, flowers, crops and leaves sway, and the sun shines through them.<br>Plants from other mods sway too: they join through the game's block tags.</em></p>
 
-[![Turbo for Distant Horizons](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/dhturbo.png)](https://www.curseforge.com/minecraft/mc-mods/turbo-for-distant-horizons) ✅ **[Turbo for Distant Horizons](https://www.curseforge.com/minecraft/mc-mods/turbo-for-distant-horizons)** - the distant land fills in fast, and the pack gives it shadows and water.
+<h2 style="text-align:center"><span style="color:#e8836a">Rain and thunder</span></h2>
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/showcase/storm.gif" width="640" alt="A thunderstorm over the village: dark sky, heavy rain, a lightning strike lights up the land"></p>
+<p style="text-align:center"><em>Rain brings a grey overcast, and a thunderstorm makes the day properly dark until lightning lights up the clouds.<br>The ground stays wet for a while after the rain, and sometimes a rainbow follows.</em></p>
 
-## 🎮 Controls
+<h2 style="text-align:center"><span style="color:#e8836a">Night</span></h2>
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/village-night.jpg" width="640" alt="A starry night over the village and the river"></p>
+<p style="text-align:center"><em>The night sky has the Milky Way and now and then a shooting star. Torches flicker warm,<br>lava looks hot, and caves follow the game's Brightness setting.</em></p>
 
-Iris' own keys: `K` turns the shaders on and off, `R` reloads them, `O` opens the shader pack list.
+<h2 style="text-align:center"><span style="color:#e8836a">Light and materials</span></h2>
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/meadow-peaks.jpg" width="640" alt="A meadow below a snowy peak on a clear morning"></p>
+<p style="text-align:center"><em>Soft shadows with crisp pixel edges, a warm low sun and a light haze over far hills. Every block takes the light by the relief of its texture:<br>metals and polished stone shine, dirt and sand stay matte. The clouds keep the game's own shapes, as lit cubes that cast shadows.</em></p>
 
-## ⚙️ Configuration
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/snowy-village.jpg" width="410" alt="A snowy village by a frozen lake, with ice spikes behind it"> &nbsp;<img src="https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/river-forest.jpg" width="410" alt="A river winding through a forest, seen from above"></p>
 
-*Video Settings > Shader Packs > Pocky Shaders > Shader Pack Settings*: the quality preset (Profile) and every effect
-(lighting, nature, water, sky, weather, post-processing), each on its own switch or slider. *Weather from Pocky Mods*
-there turns the link to the mods above off.
+<hr>
 
-## 🤝 Compatibility
+<h3 style="text-align:center">Getting started</h3>
+<p style="text-align:center">Install <a href="https://www.curseforge.com/minecraft/mc-mods/irisshaders">Iris</a> with <a href="https://www.curseforge.com/minecraft/mc-mods/sodium">Sodium</a> for your Minecraft version, or <a href="https://www.curseforge.com/minecraft/mc-mods/oculus">Oculus</a> on Forge 1.20.1. Put the zip into the <code>shaderpacks</code> folder of your game without unzipping it,<br>then pick <strong>Pocky Shaders</strong> in <em>Video Settings &gt; Shader Packs</em>. The Profile button there switches between Low, Medium, High and Ultra,<br>and <em>Shader Pack Settings</em> has every effect on its own switch or slider. Iris' keys: <code>K</code> turns the shaders on and off, <code>R</code> reloads them, <code>O</code> opens the list.</p>
+<p style="text-align:center">Coming from the old Pocky Shaders mod (1.x)? Remove <code>pocky_shaders-*.jar</code> from <code>mods</code>; the <code>shaderpacks/Pocky Shaders</code> folder it installed can go too.</p>
 
-[![Iris](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/compat/iris.png)](https://www.curseforge.com/minecraft/mc-mods/irisshaders) ✅ **[Iris](https://www.curseforge.com/minecraft/mc-mods/irisshaders)** (required) - the pack runs on Iris; its options are in the Iris shader pack menu.
+<p style="text-align:center"><a href="https://discord.gg/mGkPKccJEf"><img src="https://raw.githubusercontent.com/Pocky-l/handson-delight/main/docs/badges/discord.png" width="242" height="28" alt="Discord: Pocky's Kitchen"></a><br>Bug reports, questions and screenshots are welcome in <a href="https://discord.gg/mGkPKccJEf">Pocky's Kitchen</a>, our Discord server.</p>
 
-[![Oculus](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/compat/oculus.png)](https://www.curseforge.com/minecraft/mc-mods/oculus) ✅ **[Oculus](https://www.curseforge.com/minecraft/mc-mods/oculus)** - the Forge port of Iris for Minecraft 1.20.1 runs the pack too; blocks of other mods sway there only if listed by name (Oculus has no block tags).
+<p style="text-align:center"><span style="color:#9a9a9a;font-size:12px">Made by <strong>Pocky</strong>. Screenshots taken on Minecraft 26.3 and 1.21.1 with the High preset. Source on <a href="https://github.com/Pocky-l/pocky-shaders">GitHub</a> (MIT).</span></p>
 
-[![Sodium](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/compat/sodium.png)](https://www.curseforge.com/minecraft/mc-mods/sodium) ✅ **[Sodium](https://www.curseforge.com/minecraft/mc-mods/sodium)** - required by Iris, works.
+<!-- more-mods:off -->
 
-[![Distant Horizons](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/compat/distant-horizons.png)](https://www.curseforge.com/minecraft/mc-mods/distant-horizons) ✅ **[Distant Horizons](https://www.curseforge.com/minecraft/mc-mods/distant-horizons)** (optional) - LOD terrain and water are lit, shadowed and fogged by the pack.
-
-[![Colorwheel](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/compat/colorwheel.png)](https://www.curseforge.com/minecraft/mc-mods/colorwheel) ✅ **[Colorwheel](https://www.curseforge.com/minecraft/mc-mods/colorwheel)** (optional) - with [Create](https://www.curseforge.com/minecraft/mc-mods/create) and other Flywheel mods, contraptions, water wheels, cogs and trains are drawn by Colorwheel with the pack's light and shadows, so they stay fast and still look like the world around them.
-
-## 📥 Installation
-
-1. Install [Iris](https://www.curseforge.com/minecraft/mc-mods/irisshaders) (with [Sodium](https://www.curseforge.com/minecraft/mc-mods/sodium)) for your Minecraft version, 1.20.1 to 26.3 - or
-   [Oculus](https://www.curseforge.com/minecraft/mc-mods/oculus) on Forge 1.20.1.
-2. Put the zip into the `shaderpacks` folder of your game - do not unzip it.
-3. *Video Settings > Shader Packs*: pick **Pocky Shaders**.
-
-Coming from the old Pocky Shaders mod (1.x)? Remove `pocky_shaders-*.jar` from `mods`; the `shaderpacks/Pocky Shaders`
-folder it installed can be deleted.
-
-## 📸 Screenshots
-
-![Caustics in a forest pond with Rustling Leaves](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/forest-pond.jpg)
-
-*Caustics in a forest pond, with [Rustling Leaves](https://www.curseforge.com/minecraft/mc-mods/rustling-leaves)*
-
-![A wet meadow on a clear morning](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/meadow.jpg)
-
-*A wet meadow on a clear morning*
-
-![A thunderstorm over a river canyon with Petrichor](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/thunderstorm.jpg)
-
-*A thunderstorm over a river canyon, with [Petrichor](https://www.curseforge.com/minecraft/mc-mods/petrichor-rain-storms)*
-
-![A blizzard in the snowy taiga with Hoarfrost](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/blizzard.jpg)
-
-*A blizzard in the snowy taiga, with [Hoarfrost](https://www.curseforge.com/minecraft/mc-mods/hoarfrost-snow-blizzards)*
-
-![A moonlit night over the coast](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/screenshots/night.jpg)
-
-*A moonlit night over the coast*
-
-## 💛 Credits
-
-Made by **Pocky** · [source code](https://github.com/Pocky-l/pocky-shaders) · released under the MIT license.
-
-<!-- more-mods:start -->
-## More mods by Pocky
-
-**🌦️ Weather & nature**
-
-[![Hoarfrost: Snow & Blizzards](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/hoarfrost.png)](https://www.curseforge.com/minecraft/mc-mods/hoarfrost-snow-blizzards) **[Hoarfrost: Snow & Blizzards](https://www.curseforge.com/minecraft/mc-mods/hoarfrost-snow-blizzards)** - seven kinds of snowfall, a living wind and soft snow on the land
-
-[![Petrichor: Rain & Storms](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/petrichor.png)](https://www.curseforge.com/minecraft/mc-mods/petrichor-rain-storms) **[Petrichor: Rain & Storms](https://www.curseforge.com/minecraft/mc-mods/petrichor-rain-storms)** - realistic rain, puddles, drips and branching lightning
-
-[![Rustling Leaves](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/rustling_leaves.png)](https://www.curseforge.com/minecraft/mc-mods/rustling-leaves) **[Rustling Leaves](https://www.curseforge.com/minecraft/mc-mods/rustling-leaves)** - falling leaves and leaf piles you can wade through and rake, client-side
-
-**🎨 Graphics & performance**
-
-[![Turbo for Distant Horizons](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/dhturbo.png)](https://www.curseforge.com/minecraft/mc-mods/turbo-for-distant-horizons) **[Turbo for Distant Horizons](https://www.curseforge.com/minecraft/mc-mods/turbo-for-distant-horizons)** - Distant Horizons terrain generated several times faster
-
-**🔮 Magic**
-
-[![HexTale](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/hextale.png)](https://www.curseforge.com/minecraft/mc-mods/hextale) **[HexTale](https://www.curseforge.com/minecraft/mc-mods/hextale)** - hextech magic to research, distil and bind with runes, inspired by Arcane and Thaumcraft
-
-**⚡ Tech & energy**
-
-[![Mekanism Advanced Generators](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/mekanismadvancedgenerators.png)](https://www.curseforge.com/minecraft/mc-mods/mekanism-advancedgenerators) **[Mekanism Advanced Generators](https://www.curseforge.com/minecraft/mc-mods/mekanism-advancedgenerators)** - nine tiers of solar panels, big solar generators, cubes and cables for Mekanism
-
-**🛠️ Server tools**
-
-[![Inventory Backups](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/inventorybackups.png)](https://www.curseforge.com/minecraft/mc-mods/inventory-backups) **[Inventory Backups](https://www.curseforge.com/minecraft/mc-mods/inventory-backups)** - inventory and ender chest backups with one-click restore for admins
-
-**🧩 Libraries & addons**
-
-[![Diegesis](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/diegesis.png)](https://www.curseforge.com/minecraft/mc-mods/diegesis) **[Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis)** - a library for interfaces you work with right on the block, with no menu screen
-
-[![Hands-On Delight](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/handson_delight.png)](https://www.curseforge.com/minecraft/mc-mods/hands-on-delight) **[Hands-On Delight](https://www.curseforge.com/minecraft/mc-mods/hands-on-delight)** - cook in Farmer's Delight with your own hands, right on its blocks
-
-[![Hands-On Furniture](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/handson_furniture.png)](https://www.curseforge.com/minecraft/mc-mods/hands-on-furniture) **[Hands-On Furniture](https://www.curseforge.com/minecraft/mc-mods/hands-on-furniture)** - open MrCrayfish's fridges, cabinets and drawers by hand and put food anywhere on their shelves
-
-[![Hands-On Let's Do](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/handson_letsdo.png)](https://www.curseforge.com/minecraft/mc-mods/hands-on-lets-do) **[Hands-On Let's Do](https://www.curseforge.com/minecraft/mc-mods/hands-on-lets-do)** - work at the Let's Do stations with your own hands, right where they stand
-
-[![Hands-On Vanilla](https://raw.githubusercontent.com/Pocky-l/pocky-shaders/main/docs/more-mods/handson_vanilla.png)](https://www.curseforge.com/minecraft/mc-mods/hands-on-vanilla) **[Hands-On Vanilla](https://www.curseforge.com/minecraft/mc-mods/hands-on-vanilla)** - craft and smelt with your own hands, right on the crafting table and the furnace, client-side
-
-<!-- more-mods:end -->
+<p style="text-align:center"><a href="https://ko-fi.com/pockyi"><img src="https://raw.githubusercontent.com/Pocky-l/handson-delight/main/docs/showcase/coffee.png" width="834" alt="Enjoying my mods? Buy me a coffee on Ko-fi"></a></p>
