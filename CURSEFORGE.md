@@ -50,7 +50,6 @@
 
 <h3 style="text-align:center">Getting started</h3>
 <p style="text-align:center">Install <a href="https://www.curseforge.com/minecraft/mc-mods/irisshaders">Iris</a> with <a href="https://www.curseforge.com/minecraft/mc-mods/sodium">Sodium</a> for your Minecraft version, or <a href="https://www.curseforge.com/minecraft/mc-mods/oculus">Oculus</a> on Forge 1.20.1. Put the zip into the <code>shaderpacks</code> folder of your game without unzipping it,<br>then pick <strong>Pocky Shaders</strong> in <em>Video Settings &gt; Shader Packs</em>. The Profile button there switches between Low, Medium, High and Ultra,<br>and <em>Shader Pack Settings</em> has every effect on its own switch or slider. Iris' keys: <code>K</code> turns the shaders on and off, <code>R</code> reloads them, <code>O</code> opens the list.</p>
-<p style="text-align:center">Coming from the old Pocky Shaders mod (1.x)? Remove <code>pocky_shaders-*.jar</code> from <code>mods</code>; the <code>shaderpacks/Pocky Shaders</code> folder it installed can go too.</p>
 
 <p style="text-align:center"><a href="https://discord.gg/mGkPKccJEf"><img src="https://raw.githubusercontent.com/Pocky-l/handson-delight/main/docs/badges/discord.png" width="242" height="28" alt="Discord: Pocky's Kitchen"></a><br>Bug reports, questions and screenshots are welcome in <a href="https://discord.gg/mGkPKccJEf">Pocky's Kitchen</a>, our Discord server.</p>
 
