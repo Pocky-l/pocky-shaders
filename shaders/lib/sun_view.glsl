@@ -23,7 +23,6 @@ float sunVisibility(vec2 sunUv) {
 
 // Screen position of the sun, and whether it is in front of the camera at all.
 bool sunOnScreen(out vec2 sunUv) {
-    vec3 sun = skyView(sunPosition);
-    sunUv = viewToScreen(sun).xy;
-    return sun.z < 0.0 && isEyeInWater == 0;
+    sunUv = viewToScreen(sunPosition).xy;
+    return steadyView(sunPosition).z < 0.0 && isEyeInWater == 0;
 }

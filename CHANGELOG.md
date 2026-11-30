@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are softer.
 
 ### Fixed
-- The sky, clouds, sun, moon and stars no longer sway with the camera while walking.
+- The view no longer swings while walking: the sky, the horizon and far land stay still, and only nearby things move
+  a little with each step.
 
 ## [2.2.1] - 2026-11-30
 ### Changed

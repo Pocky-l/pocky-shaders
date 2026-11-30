@@ -238,19 +238,10 @@ vec3 projectAndDivide(mat4 m, vec3 p) {
     return h.xyz / h.w;
 }
 
-vec3 screenToView(vec3 screenPos) {
-    return projectAndDivide(gbufferProjectionInverse, screenPos * 2.0 - 1.0);
-}
-
-vec3 viewToScreen(vec3 viewPos) {
-    return projectAndDivide(gbufferProjection, viewPos) * 0.5 + 0.5;
-}
-
 // The two small turns of the walking bob, in view space. With a shader pack Iris and Oculus move the bob into
-// gbufferModelView = shift * roll * pitch * camera (vanilla GameRenderer.bobView, the same on 1.20.1 - 26.x). The sky
-// is infinitely far: the shift does not move it, but the turns swung the whole sky with every step. Both turns are
-// rebuilt from the shift, which holds sin(phase) * bob * 0.5 and -|cos(phase) * bob|; the sign of the cosine comes from
-// the way the sideways shift moves (the phase runs backwards while walking).
+// gbufferModelView = shift * roll * pitch * camera (vanilla GameRenderer.bobView, the same on 1.20.1 - 26.x). Both turns
+// are rebuilt from the shift, which holds sin(phase) * bob * 0.5 and -|cos(phase) * bob|; the sign of the cosine comes
+// from the way the sideways shift moves (the phase runs backwards while walking).
 mat3 viewBob() {
     vec2 shift = gbufferModelView[3].xy;
     // Anything larger is not the bob (it never goes past 0.05 sideways, 0.1 down): leave the view as it is.
@@ -265,14 +256,27 @@ mat3 viewBob() {
     return mat3(cr, sr, 0.0, -sr, cr, 0.0, 0.0, 0.0, 1.0) * mat3(1.0, 0.0, 0.0, 0.0, cp, sp, 0.0, -sp, cp);
 }
 
-// World direction of the sky seen along a view-space direction, as if the camera did not bob.
-vec3 skyViewToWorld(vec3 viewDir) {
-    return mat3(gbufferModelViewInverse) * (viewBob() * viewDir);
+// The world is drawn by a steady camera: the head moves with the walking bob, the gaze does not turn with it. With the
+// turns the sky, the horizon and far hills swung with every step; taking them out of the sky alone made the land jump
+// against a still sky. The shift stays: near things still move a little, far ones stay put.
+// steadyView: where a view position (as gbufferModelView gives it) is drawn. bobbedView: back.
+vec3 steadyView(vec3 viewPos) {
+    vec3 shift = gbufferModelView[3].xyz;
+    return shift + transpose(viewBob()) * (viewPos - shift);
 }
 
-// Where a view-space direction of the sky (sunPosition, shadowLightPosition) shows on the bob-free sky.
-vec3 skyView(vec3 viewDir) {
-    return transpose(viewBob()) * viewDir;
+vec3 bobbedView(vec3 steadyPos) {
+    vec3 shift = gbufferModelView[3].xyz;
+    return shift + viewBob() * (steadyPos - shift);
+}
+
+// Screen position to view position and back, through the steady camera.
+vec3 screenToView(vec3 screenPos) {
+    return bobbedView(projectAndDivide(gbufferProjectionInverse, screenPos * 2.0 - 1.0));
+}
+
+vec3 viewToScreen(vec3 viewPos) {
+    return projectAndDivide(gbufferProjection, steadyView(viewPos)) * 0.5 + 0.5;
 }
 
 float linearizeDepth(float depth) {

@@ -22,8 +22,7 @@ void main() {
         playerPos.y -= DROP;
         viewPos -= mat3(gl_ModelViewMatrix) * vec3(0.0, DROP, 0.0);
     }
-    gl_Position = gl_ProjectionMatrix * vec4(viewPos, 1.0);
-#else
-    gl_Position = ftransform();
 #endif
+    // Drawn by the steady camera, like vanilla chunks (steadyView in common.glsl).
+    gl_Position = gl_ProjectionMatrix * vec4(steadyView(viewPos), 1.0);
 }

@@ -54,7 +54,7 @@ float sceneViewZ(vec2 uv) {
 #ifdef DISTANT_HORIZONS
     float dh = texture(dhDepthTex0, uv).r;
     if (dh < 1.0) {
-        return projectAndDivide(dhProjectionInverse, vec3(uv, dh) * 2.0 - 1.0).z;
+        return bobbedView(projectAndDivide(dhProjectionInverse, vec3(uv, dh) * 2.0 - 1.0)).z;
     }
 #endif
     return -1e6;
@@ -75,7 +75,7 @@ float screenSpaceShadow(vec3 viewPos, vec3 viewLight, float noise) {
         if (p.z > -near) {
             break;
         }
-        vec4 clip = gbufferProjection * vec4(p, 1.0);
+        vec4 clip = gbufferProjection * vec4(steadyView(p), 1.0);
         vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
         if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
             break;
@@ -133,7 +133,7 @@ void main() {
     vec3 viewPos = screenToView(vec3(texcoord, sky ? 1.0 : depth));
 #ifdef DISTANT_HORIZONS
     if (!sky && depth >= 1.0) {
-        viewPos = projectAndDivide(dhProjectionInverse, vec3(texcoord, dhDepth) * 2.0 - 1.0);
+        viewPos = bobbedView(projectAndDivide(dhProjectionInverse, vec3(texcoord, dhDepth) * 2.0 - 1.0));
     }
 #endif
 
@@ -172,8 +172,7 @@ void main() {
 
     outCloudTransmittance = vec4(1.0);
 #ifdef DIM_OVERWORLD
-    // The sky and the clouds stay still while walking (see viewBob()).
-    vec3 dir = normalize(skyViewToWorld(viewPos));
+    vec3 dir = normalize(mat3(gbufferModelViewInverse) * viewPos);
     float sceneDist = sky ? 1e6 : length(viewPos);
     vec3 sunDir = sunDirection();
 
@@ -206,7 +205,7 @@ void main() {
 #endif
 #if defined DIM_END && defined END_SKY
     if (sky) {
-        color += endSky(normalize(skyViewToWorld(viewPos)), 2.0 / (gbufferProjection[1][1] * viewHeight));
+        color += endSky(normalize(mat3(gbufferModelViewInverse) * viewPos), 2.0 / (gbufferProjection[1][1] * viewHeight));
     }
 #endif
     outColor = vec4(finiteColor(color), 1.0);

@@ -23,5 +23,5 @@ void main() {
     vec3 viewPos = (gl_ModelViewMatrix * gl_Vertex).xyz;
     playerPos = mat3(gbufferModelViewInverse) * viewPos + gbufferModelViewInverse[3].xyz;
     worldNormal = normalize(mat3(gbufferModelViewInverse) * (gl_NormalMatrix * gl_Normal));
-    gl_Position = gl_ProjectionMatrix * gbufferModelView * vec4(playerPos, 1.0);
+    gl_Position = gl_ProjectionMatrix * vec4(steadyView((gbufferModelView * vec4(playerPos, 1.0)).xyz), 1.0);
 }

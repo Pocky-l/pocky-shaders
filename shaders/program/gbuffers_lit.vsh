@@ -114,6 +114,7 @@ void main() {
 #if defined PROG_HAND
     gl_Position = ftransform();
 #else
-    gl_Position = gl_ProjectionMatrix * gbufferModelView * vec4(playerPos, 1.0);
+    // Drawn by the steady camera (steadyView in common.glsl); the hand above keeps its own bob.
+    gl_Position = gl_ProjectionMatrix * vec4(steadyView((gbufferModelView * vec4(playerPos, 1.0)).xyz), 1.0);
 #endif
 }

@@ -51,7 +51,7 @@ vec3 viewPosition(vec2 uv, bool opaqueOnly) {
     if (depth >= 1.0) {
         float d = opaqueOnly ? texture(dhDepthTex1, uv).r : texture(dhDepthTex0, uv).r;
         if (d < 1.0) {
-            return projectAndDivide(dhProjectionInverse, vec3(uv, d) * 2.0 - 1.0);
+            return bobbedView(projectAndDivide(dhProjectionInverse, vec3(uv, d) * 2.0 - 1.0));
         }
     }
 #endif
@@ -94,7 +94,7 @@ float opaqueViewZ(vec2 uv) {
 #ifdef DISTANT_HORIZONS
     float dh = texture(dhDepthTex1, uv).r;
     if (dh < 1.0) {
-        return projectAndDivide(dhProjectionInverse, vec3(uv, dh) * 2.0 - 1.0).z;
+        return bobbedView(projectAndDivide(dhProjectionInverse, vec3(uv, dh) * 2.0 - 1.0)).z;
     }
 #endif
     return -1e6;
@@ -609,16 +609,14 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
 
 vec3 lightShafts(vec2 uv, float noise) {
 #if defined LIGHT_SHAFTS && defined DIM_OVERWORLD
-    // From the sun on the bob-free sky (see viewBob()).
-    vec3 lightView = skyView(shadowLightPosition);
-    if (lightView.z >= 0.0 || isEyeInWater != 0) {
+    if (steadyView(shadowLightPosition).z >= 0.0 || isEyeInWater != 0) {
         return vec3(0.0);
     }
-    vec2 lightUv = viewToScreen(lightView).xy;
+    vec2 lightUv = viewToScreen(shadowLightPosition).xy;
     vec3 viewDir = normalize(screenToView(vec3(uv, 1.0)));
     // Kept close to the sun: a wide cone laid an even, milky veil over the land towards a low sun (haze, which the
     // pack does not want); the rays through the gaps are what should show.
-    float facing = pow(saturate(dot(viewDir, normalize(lightView))), 7.0);
+    float facing = pow(saturate(dot(viewDir, normalize(shadowLightPosition))), 7.0);
     if (facing < 0.002) {
         return vec3(0.0);
     }
