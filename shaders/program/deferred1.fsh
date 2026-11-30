@@ -108,14 +108,16 @@ vec3 sunGlow(vec3 dir, vec3 sunDir) {
 // The low sun's halo, laid over the clouds as well (glare of the bright disc, as the eye sees it), in the sky only.
 vec3 sunHalo(vec3 dir, vec3 sunDir) {
     float a = acos(clamp(dot(dir, sunDir), -1.0, 1.0));
-    // A bright white core about four degrees wide around the square disc, a golden glow around it, a faint wide
-    // shine. The sky around it stays a deeper gold, or the sun had nothing to stand out from.
-    // Right at the horizon the core is a deep gold, a few degrees up white.
-    vec3 glare = lowSunGlare();
+    // A golden glow around the sun and a faint wide shine; for a sun a little higher up also a white core about four
+    // degrees wide (the low disc is drawn bright enough by itself, see gbuffers_unlit). Close to the horizon the glow
+    // is a saturated gold-orange, as in real sunsets: the pink and violet belong to the rest of the sky.
+    float golden = 1.0 - smoothstep(0.02, 0.25, sunDir.y);
+    vec3 glare = lowSunGlare() * mix(vec3(1.0), vec3(1.25, 0.82, 0.42), golden);
     float horizon = 1.0 - smoothstep(0.0, 0.08, sunDir.y);
     vec3 core = vec3(luminance(glare)) * mix(vec3(1.08, 1.0, 0.9), vec3(1.25, 0.95, 0.55), horizon);
-    return core * 3.0 * (1.0 - smoothstep(0.015, 0.06, a)) + glare * (0.6 * exp(-a / 0.1) + mix(0.3, 0.5, horizon)
-            * exp(-a / 0.4));
+    float coreShare = smoothstep(0.08, 0.3, sunDir.y);
+    return core * 3.0 * coreShare * (1.0 - smoothstep(0.015, 0.06, a)) + glare * (mix(0.6, 1.6, golden)
+            * exp(-a / 0.12) + mix(0.3, 0.5, horizon) * exp(-a / 0.4));
 }
 #endif
 
@@ -190,6 +192,11 @@ void main() {
                 CLOUD_STEPS);
         color = color * clouds.a + clouds.rgb;
         if (sky) {
+            // Seen edge-on, the far clouds close the horizon into one veil and hid the setting sun entirely: a low
+            // sun burns through them. Only around the sun and only when it is low: a high sun stays behind clouds.
+            float low = 1.0 - smoothstep(0.08, 0.3, sunDir.y);
+            float nearSun = smoothstep(0.93, 0.96, dot(dir, sunDir));
+            color += scene.rgb * (1.0 - overcast()) * (1.0 - clouds.a) * low * nearSun;
             color += sunHalo(dir, sunDir);
         }
         outCloudTransmittance = vec4(clouds.a);

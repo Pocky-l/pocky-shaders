@@ -48,7 +48,34 @@ void main() {
         // Capped, so a low sun keeps its warm hue in the tonemap instead of clipping to a plain white square.
         vec3 disc = sunDiscColor() * 1.2;
         float peak = max(disc.r, max(disc.g, disc.b));
-        color.rgb = vec3(luminance(srgbToLinear(color.rgb))) * disc * (min(peak, 4.0) / max(peak, 1e-4));
+        disc *= min(peak, 4.0) / max(peak, 1e-4);
+        // The low sun as the eye sees a real one: a blinding white-yellow centre burning out to a gold-orange rim,
+        // many times as bright as the sky around it (the light through the air alone made a pale square that the
+        // bright sunset sky swallowed). Measured from the sky beside the sun, so it stands out at every height. The
+        // gradient follows the square, in its own axes (half side about 0.075 on the tangent plane).
+        vec3 sunDir = sunDirection();
+        float low = 1.0 - smoothstep(0.08, 0.3, sunDir.y);
+        if (low > 0.0) {
+            vec3 viewPos = screenToView(vec3(gl_FragCoord.xy / vec2(viewWidth, viewHeight), 1.0));
+            vec3 dir = normalize(mat3(gbufferModelViewInverse) * viewPos);
+            float t = radians(sunPathRotation);
+            vec3 axis = vec3(0.0, sin(t), cos(t));
+            vec3 other = vec3(0.0, -sin(t), cos(t));
+            if (abs(dot(sunDir, other)) < abs(dot(sunDir, axis))) {
+                axis = other;
+            }
+            vec3 side = normalize(cross(axis, sunDir));
+            float along = max(dot(dir, sunDir), 1e-3);
+            float d = max(abs(dot(dir, side)), abs(dot(dir, axis))) / along / 0.075;
+            float skyNear = luminance(sampleSkyLut(normalize(vec3(sunDir.x, max(sunDir.y, 0.03), sunDir.z)), sunDir));
+            float horizon = 1.0 - smoothstep(0.0, 0.1, sunDir.y);
+            vec3 core = vec3(1.0, 0.96, 0.86) * skyNear * 24.0;
+            vec3 rimColor = mix(vec3(1.0, 0.74, 0.36), vec3(1.0, 0.52, 0.16), horizon);
+            vec3 rim = rimColor / luminance(rimColor) * skyNear * 3.2;
+            vec3 lowDisc = mix(core, rim, smoothstep(0.2, 1.0, d));
+            disc = mix(disc, lowDisc, low);
+        }
+        color.rgb = vec3(luminance(srgbToLinear(color.rgb))) * disc;
     } else {
         color.rgb = srgbToLinear(color.rgb) * (renderStage == MC_RENDER_STAGE_MOON ? 1.6 : 1.0);
     }

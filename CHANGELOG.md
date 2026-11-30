@@ -4,6 +4,13 @@ All notable changes to this shader pack are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.1] - 2026-11-30
+### Changed
+- The setting sun is clearly visible again: a blinding white-yellow square with a golden rim that shines through the
+  far clouds on the horizon and leaves a bright path on the water.
+- Sunsets turn the sky pink while the sun is still up: gold only in a narrow band over the sun, pink and magenta sky
+  and clouds above it, lilac towards the top.
+
 ## [2.2.0] - 2026-11-29
 ### Added
 - Sunset Colours option: rich tropical sunrises and sunsets by default, natural ones at 0.
