@@ -172,7 +172,8 @@ void main() {
 
     outCloudTransmittance = vec4(1.0);
 #ifdef DIM_OVERWORLD
-    vec3 dir = normalize(mat3(gbufferModelViewInverse) * viewPos);
+    // The sky and the clouds stay still while walking (see viewBob()).
+    vec3 dir = normalize(skyViewToWorld(viewPos));
     float sceneDist = sky ? 1e6 : length(viewPos);
     vec3 sunDir = sunDirection();
 
@@ -205,7 +206,7 @@ void main() {
 #endif
 #if defined DIM_END && defined END_SKY
     if (sky) {
-        color += endSky(normalize(mat3(gbufferModelViewInverse) * viewPos), 2.0 / (gbufferProjection[1][1] * viewHeight));
+        color += endSky(normalize(skyViewToWorld(viewPos)), 2.0 / (gbufferProjection[1][1] * viewHeight));
     }
 #endif
     outColor = vec4(finiteColor(color), 1.0);

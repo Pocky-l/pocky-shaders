@@ -68,9 +68,10 @@ vec3 starField(vec3 c, float pixelAngle, float density, float twinkle) {
     // A pixel's width in grid units (the cube's grid is finer per angle towards its corners).
     float footprint = pixelAngle * (1.0 + dot(uv, uv)) * 0.5 * CELLS;
     vec2 o = grid - cell - (0.25 + 0.5 * h.yz);
-    // Most stars are faint, a few bright: the sky gets depth instead of an even sprinkle.
-    float bright = 0.04 + 0.9 * pow(k.x, 8.0);
-    float halfSize = mix(0.35, 1.1, pow(k.x, 3.0)) * footprint * 0.5 + 0.02;
+    // Most stars are barely there, a few shine: the sky gets depth instead of an even sprinkle of equal dots (at
+    // 0.04 the faint ones all came out about as bright and read as noise).
+    float bright = 0.012 + 1.1 * pow(k.x, 6.0);
+    float halfSize = mix(0.35, 1.2, pow(k.x, 3.0)) * footprint * 0.5 + 0.02;
     // Blue-white, white and a few warm orange stars.
     vec3 tint = k.y < 0.5 ? mix(vec3(0.7, 0.8, 1.0), vec3(1.0), k.y * 2.0) : mix(vec3(1.0), vec3(1.0, 0.78, 0.55), (k.y - 0.5) * 2.0);
     float flicker = 1.0 - twinkle * (0.5 + 0.5 * sin(frameTimeCounter * (1.5 + 2.5 * k.z) + h.y * 40.0));
@@ -104,8 +105,8 @@ vec3 milkyWay(vec3 c) {
     float core = exp(-sqr(distance(c, normalize(CORE))) / 0.35);
     float clouds = skyFbm(c * 4.0);
     float lanes = smoothstep(0.42, 0.7, skyFbm(c * 7.0 + 3.1)) * exp(-lat * lat / (2.0 * 0.05 * 0.05));
-    float glow = band * (0.35 + 0.9 * clouds * clouds) * (1.0 - 0.75 * lanes) * (0.6 + 1.2 * core);
-    vec3 tint = mix(vec3(0.6, 0.68, 1.0), vec3(1.0, 0.86, 0.72), core);
+    float glow = band * (0.35 + 0.9 * clouds * clouds) * (1.0 - 0.5 * lanes) * (0.6 + 1.2 * core);
+    vec3 tint = mix(vec3(0.55, 0.68, 1.0), vec3(1.0, 0.84, 0.68), core);
     return tint * glow;
 }
 

@@ -2,7 +2,7 @@
 
 Each target below is the sRGB colour the screen should show at that point of the sky for that sun height. The tool
 inverts the pack's tonemap (lib/tonemap.glsl in clear weather, with the twilight saturation boost) at the exposure the
-game applies there and writes the radiance constants TWILIGHT_TROPICAL, TWILIGHT_NATURAL and TWILIGHT_CLOUDS.
+game applies there and writes the radiance constants TWILIGHT_TROPICAL, TWILIGHT_NATURAL, TWILIGHT_DAWN and TWILIGHT_CLOUDS.
 
 Usage: python tools/preview/twilight_palette.py          print the constants
        python tools/preview/twilight_palette.py --write  replace them in shaders/lib/atmosphere.glsl
@@ -37,6 +37,17 @@ NATURAL = [
     [(252, 140, 66), (248, 170, 104), (206, 152, 166), (70, 96, 172), (146, 142, 186), (216, 150, 166), (100, 110, 156)],
     [(220, 96, 56), (196, 106, 92), (140, 110, 152), (46, 66, 132), (96, 96, 146), (120, 106, 146), (56, 66, 112)],
     [(140, 66, 50), (106, 66, 76), (70, 66, 106), (26, 36, 80), (46, 52, 92), (46, 50, 86), (34, 42, 78)],
+]
+# Sunrise (the vivid end of SUNSET_VIVIDNESS in the morning): fresher than the evening, pastel instead of hot. Peach
+# and gold by the sun, rose above it, a clear soft blue overhead instead of violet, a pink belt over the blue shadow
+# of the Earth opposite. The natural end stays NATURAL with a rose tint.
+DAWN = [
+    [(255, 214, 160), (255, 222, 186), (236, 206, 206), (104, 156, 222), (168, 192, 228), (222, 206, 222), (226, 214, 222)],
+    [(255, 178, 96), (255, 188, 140), (246, 166, 170), (108, 140, 214), (190, 176, 220), (240, 180, 200), (238, 196, 206)],
+    [(255, 150, 70), (252, 160, 118), (244, 140, 164), (100, 124, 206), (188, 156, 210), (244, 160, 190), (236, 178, 196)],
+    [(252, 150, 80), (248, 170, 122), (222, 136, 160), (70, 98, 176), (160, 130, 190), (234, 148, 182), (120, 118, 176)],
+    [(236, 120, 72), (220, 126, 104), (168, 104, 150), (48, 62, 136), (104, 92, 156), (150, 106, 160), (66, 72, 126)],
+    [(156, 72, 62), (120, 70, 90), (84, 64, 116), (26, 34, 78), (46, 50, 96), (54, 50, 92), (34, 42, 80)],
 ]
 # Clouds per sun height: lit side seen towards the sun, lit side seen away from it, shaded side (tropical; the shader
 # desaturates them for natural sunsets).
@@ -109,7 +120,7 @@ def declaration(name, rows):
 
 def main():
     decls = [declaration('TWILIGHT_TROPICAL', TROPICAL), declaration('TWILIGHT_NATURAL', NATURAL),
-             declaration('TWILIGHT_CLOUDS', CLOUDS)]
+             declaration('TWILIGHT_DAWN', DAWN), declaration('TWILIGHT_CLOUDS', CLOUDS)]
     if '--write' not in sys.argv:
         print('\n'.join(d for _, d in decls))
         return

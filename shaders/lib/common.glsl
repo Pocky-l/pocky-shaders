@@ -6,6 +6,7 @@ uniform mat4 gbufferModelView;
 uniform mat4 gbufferModelViewInverse;
 uniform mat4 gbufferProjection;
 uniform mat4 gbufferProjectionInverse;
+uniform mat4 gbufferPreviousModelView;
 uniform mat4 shadowModelView;
 uniform mat4 shadowProjection;
 
@@ -243,6 +244,35 @@ vec3 screenToView(vec3 screenPos) {
 
 vec3 viewToScreen(vec3 viewPos) {
     return projectAndDivide(gbufferProjection, viewPos) * 0.5 + 0.5;
+}
+
+// The two small turns of the walking bob, in view space. With a shader pack Iris and Oculus move the bob into
+// gbufferModelView = shift * roll * pitch * camera (vanilla GameRenderer.bobView, the same on 1.20.1 - 26.x). The sky
+// is infinitely far: the shift does not move it, but the turns swung the whole sky with every step. Both turns are
+// rebuilt from the shift, which holds sin(phase) * bob * 0.5 and -|cos(phase) * bob|; the sign of the cosine comes from
+// the way the sideways shift moves (the phase runs backwards while walking).
+mat3 viewBob() {
+    vec2 shift = gbufferModelView[3].xy;
+    // Anything larger is not the bob (it never goes past 0.05 sideways, 0.1 down): leave the view as it is.
+    if (abs(shift.x) > 0.06 || abs(shift.y) > 0.12) {
+        return mat3(1.0);
+    }
+    float sinBob = 2.0 * shift.x;
+    float cosBob = shift.x - gbufferPreviousModelView[3].x > 0.0 ? shift.y : -shift.y;
+    float roll = radians(3.0 * sinBob);
+    float pitch = radians(5.0 * abs(cosBob * cos(0.2) + sinBob * sin(0.2)));
+    float cr = cos(roll), sr = sin(roll), cp = cos(pitch), sp = sin(pitch);
+    return mat3(cr, sr, 0.0, -sr, cr, 0.0, 0.0, 0.0, 1.0) * mat3(1.0, 0.0, 0.0, 0.0, cp, sp, 0.0, -sp, cp);
+}
+
+// World direction of the sky seen along a view-space direction, as if the camera did not bob.
+vec3 skyViewToWorld(vec3 viewDir) {
+    return mat3(gbufferModelViewInverse) * (viewBob() * viewDir);
+}
+
+// Where a view-space direction of the sky (sunPosition, shadowLightPosition) shows on the bob-free sky.
+vec3 skyView(vec3 viewDir) {
+    return transpose(viewBob()) * viewDir;
 }
 
 float linearizeDepth(float depth) {

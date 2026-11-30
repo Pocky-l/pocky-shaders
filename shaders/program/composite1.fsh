@@ -74,11 +74,10 @@ float flareGhost(vec2 uv, vec2 centre, float radius, float aspect) {
 // centre of the screen. Added after exposure, so it is as bright at sunset as
 // at noon relative to the scene.
 vec3 lensFlare(vec2 uv) {
-    if (sunPosition.z >= 0.0 || isEyeInWater != 0) {
+    vec2 sunUv;
+    if (!sunOnScreen(sunUv)) {
         return vec3(0.0);
     }
-    vec2 sunUv;
-    sunOnScreen(sunUv);
     float visible = sunVisibility(sunUv);
     if (visible <= 0.0) {
         return vec3(0.0);

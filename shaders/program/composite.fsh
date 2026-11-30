@@ -609,14 +609,16 @@ vec3 shadeWater(vec3 color, vec3 surfaceView, vec4 waterData, vec2 uv, float nor
 
 vec3 lightShafts(vec2 uv, float noise) {
 #if defined LIGHT_SHAFTS && defined DIM_OVERWORLD
-    if (shadowLightPosition.z >= 0.0 || isEyeInWater != 0) {
+    // From the sun on the bob-free sky (see viewBob()).
+    vec3 lightView = skyView(shadowLightPosition);
+    if (lightView.z >= 0.0 || isEyeInWater != 0) {
         return vec3(0.0);
     }
-    vec2 lightUv = viewToScreen(shadowLightPosition).xy;
+    vec2 lightUv = viewToScreen(lightView).xy;
     vec3 viewDir = normalize(screenToView(vec3(uv, 1.0)));
     // Kept close to the sun: a wide cone laid an even, milky veil over the land towards a low sun (haze, which the
     // pack does not want); the rays through the gaps are what should show.
-    float facing = pow(saturate(dot(viewDir, normalize(shadowLightPosition))), 7.0);
+    float facing = pow(saturate(dot(viewDir, normalize(lightView))), 7.0);
     if (facing < 0.002) {
         return vec3(0.0);
     }

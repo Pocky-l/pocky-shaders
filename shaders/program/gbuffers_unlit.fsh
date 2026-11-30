@@ -57,7 +57,7 @@ void main() {
         float low = 1.0 - smoothstep(0.08, 0.3, sunDir.y);
         if (low > 0.0) {
             vec3 viewPos = screenToView(vec3(gl_FragCoord.xy / vec2(viewWidth, viewHeight), 1.0));
-            vec3 dir = normalize(mat3(gbufferModelViewInverse) * viewPos);
+            vec3 dir = normalize(skyViewToWorld(viewPos));
             float t = radians(sunPathRotation);
             vec3 axis = vec3(0.0, sin(t), cos(t));
             vec3 other = vec3(0.0, -sin(t), cos(t));
