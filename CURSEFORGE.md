@@ -57,4 +57,4 @@
 
 <!-- more-mods:off -->
 
-<p style="text-align:center"><a href="https://ko-fi.com/pockyi"><img src="https://raw.githubusercontent.com/Pocky-l/handson-delight/main/docs/showcase/coffee.png" width="834" alt="Enjoying my mods? Buy me a coffee on Ko-fi"></a></p>
+<p style="text-align:center"><a href="https://donatello.to/pocky"><img src="https://media.forgecdn.net/attachments/description/1790227/description_71afecbf-62f0-4010-825a-0c05244877cd.png" width="834" alt="Enjoying my mods? Buy me a coffee. Any Visa or Mastercard, no sign-up needed"></a></p>
