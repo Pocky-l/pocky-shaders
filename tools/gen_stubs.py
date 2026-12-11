@@ -28,6 +28,9 @@ PROGRAMS = {
     'gbuffers_weather': (*UNLIT, ['PROG_WEATHER'], False),
     'gbuffers_terrain': (*LIT, ['PROG_TERRAIN'], False),
     'gbuffers_entities': (*LIT, ['PROG_ENTITIES'], False),
+    # Players, slimes and everything else the game blends: apart from the opaque entities for its own blending of the
+    # surface data (see shaders.properties).
+    'gbuffers_entities_translucent': (*LIT, ['PROG_ENTITIES'], False),
     'gbuffers_block': (*LIT, ['PROG_BLOCK'], False),
     'gbuffers_hand': (*LIT, ['PROG_HAND'], False),
     'gbuffers_hand_water': (*LIT, ['PROG_HAND'], False),

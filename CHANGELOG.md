@@ -4,6 +4,10 @@ All notable changes to this shader pack are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Fixed
+- Players no longer look see-through: the shading of what stands behind them does not show on them any more.
+
 ## [2.2.2] - 2026-11-30
 ### Changed
 - Sunrises have colours of their own: peach and gold by the sun, a rose band above it and a clear soft blue sky
